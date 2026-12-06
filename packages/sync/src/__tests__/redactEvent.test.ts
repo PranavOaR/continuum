@@ -82,6 +82,16 @@ describe('redactEvent', () => {
     expect(result).toEqual({ event, count: 0 })
   })
 
+  it('passes session links and forget records through untouched', () => {
+    const events = [
+      { ...base, type: 'session.started', payload: { sessionId: 'SECRET', agent: 'codex' } },
+      { ...base, type: 'session.task', payload: { sessionId: 'SECRET', taskId: 'SECRET' } },
+      { ...base, type: 'data.forgotten', payload: { scope: 'path', removedEvents: 1, changedEvents: 0 } },
+    ] as ContinuumEvent[]
+
+    for (const event of events) expect(redactEvent(event, fake)).toEqual({ event, count: 0 })
+  })
+
   it('returns a new event and never changes the one it was given', () => {
     const event = { ...base, type: 'session.ended', payload: { sessionId: 's1', summary: 'SECRET' } } as ContinuumEvent
     const before = structuredClone(event)
