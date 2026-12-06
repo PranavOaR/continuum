@@ -112,3 +112,27 @@ export type ContinuumEvent =
   | DataForgottenEvent
 
 export type ContinuumEventType = ContinuumEvent['type']
+
+/** Every event type, at run time: for validating events that arrive from outside (imports, sync). */
+export const CONTINUUM_EVENT_TYPES = [
+  'session.started',
+  'session.progress',
+  'session.ended',
+  'session.task',
+  'session.prompted',
+  'file.changed',
+  'check.recorded',
+  'memory.recorded',
+  'task.upserted',
+  'commit.recorded',
+  'data.forgotten',
+] as const satisfies readonly ContinuumEventType[]
+
+// Fails to compile when an event type is added to ContinuumEvent but not to the list above.
+type MissingEventType = Exclude<ContinuumEventType, (typeof CONTINUUM_EVENT_TYPES)[number]>
+const everyEventTypeListed: [MissingEventType] extends [never] ? true : MissingEventType = true
+void everyEventTypeListed
+
+export function isContinuumEventType(value: unknown): value is ContinuumEventType {
+  return typeof value === 'string' && (CONTINUUM_EVENT_TYPES as readonly string[]).includes(value)
+}
