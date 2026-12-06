@@ -15,3 +15,4 @@ export {
   type SyncErrorCode,
 } from './schema'
 export { eventBytes, planBatches, type BatchLimits, type BatchPlan } from './batch'
+export { checkPush, type CheckResult } from './checkPush'
