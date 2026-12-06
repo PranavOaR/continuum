@@ -5,7 +5,7 @@ Status, 11 November 2026, with the 0.8.0 release. Continuum is published on npm 
 ## Guiding principles
 
 1. **Honest evidence.** Every claim is verified, observed, agent-reported or set by you, and the UI never blurs them.
-2. **Local-first.** Nothing leaves the machine, and there are no external AI APIs.
+2. **Local-first.** Nothing leaves the machine unless you turn on Continuum Cloud for a repository, and the local product calls no external AI APIs. See [`CLOUD_PLAN.md`](./CLOUD_PLAN.md).
 3. **Never disturb the agent.** Hooks must never block, slow down or break a session.
 4. **Feature branches, atomic commits, CI green, code review before merge.**
 
@@ -43,6 +43,8 @@ Status, 11 November 2026, with the 0.8.0 release. Continuum is published on npm 
 | **Launch** | [continuumgroup.dev](https://continuumgroup.dev): a landing page, docs, privacy page, and a demo film, "The thread", made with HyperFrames from real sessions. Releases 0.1.0 to 0.1.2 on npm (MIT); 0.2.0 (VS Code, the faster plugin) and later are proprietary and free to use; 0.2.1 (redaction everywhere, hook health); 0.3.0 (the first hour, clearer verification, the first release run entirely by the workflow). The plugin repository accepts private vulnerability reports. |
 
 ## Next
+
+**Continuum Cloud** (decided 6 December 2026): an opt-in hosted console with GitHub sign-in, connectors, memory graph v2, spaces, profiles, Ask and hosted MCP. Phases and pull requests are in [`CLOUD_PLAN.md`](./CLOUD_PLAN.md); it takes priority over the items below.
 
 The plan from the November strategy review against Supermemory: keep the ground nobody else holds, evidence about code, and add what makes hosted memory feel good, without a cloud. Each item is one pull request, tests first; sizes are rough (S up to a day, M two to three days, L about a week). User reports reorder everything.
 

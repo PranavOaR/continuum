@@ -3,6 +3,7 @@ export { EDGE_TYPES, GraphIndex, type Direction, type Edge, type EdgeType, type 
 export { canonicalJson, hashContent, hashRecord } from './hash'
 export { anchoredPath, NODE_KINDS, keys, kindOf, normalizePath, REPOSITORY_NODE, type NodeKind } from './keys'
 export { project, type Mutations } from './projector'
+export { MemoryProjection, type SequencedEvent } from './memoryProjection'
 export { LATEST_SCHEMA_VERSION, migrate, MIGRATIONS, readSchemaVersion, StoreVersionError, type Migration } from './migrations'
 export { inspectStore, isCorruptStoreError, isStoreBusy, openChangeProbe, type ChangeProbe, type StoreInfo } from './inspect'
 export { EXPORT_FORMAT, EXPORT_VERSION, type Checkpoint, type CompactionResult, type GraphState, type HistoryExport, type HistoryRewrite, type RewriteResult } from './checkpoint'
