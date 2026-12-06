@@ -14,3 +14,4 @@ export {
   type SyncError,
   type SyncErrorCode,
 } from './schema'
+export { eventBytes, planBatches, type BatchLimits, type BatchPlan } from './batch'
