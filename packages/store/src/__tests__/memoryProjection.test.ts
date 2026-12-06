@@ -1,4 +1,6 @@
 import type { ContinuumEvent } from '@continuum/core'
+import { build } from 'esbuild'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { ContextStore } from '../contextStore'
 import { MemoryProjection } from '../memoryProjection'
@@ -101,5 +103,17 @@ describe('MemoryProjection', () => {
     const projection = MemoryProjection.empty()
     expect(projection.snapshot()).toEqual({ nodes: [], edges: [] })
     expect(projection.lastSeq).toBe(0)
+  })
+})
+
+describe('the projection entry point', () => {
+  it('never loads node:sqlite, so it runs on serverless hosts', async () => {
+    const entry = fileURLToPath(new URL('../projection.ts', import.meta.url))
+
+    const result = await build({ entryPoints: [entry], bundle: true, write: false, platform: 'node', format: 'esm', metafile: true, logLevel: 'silent' })
+
+    const output = result.outputFiles[0].text
+    expect(output).not.toContain('node:sqlite')
+    expect(Object.keys(result.metafile.inputs).some((input) => input.endsWith('contextStore.ts'))).toBe(false)
   })
 })
