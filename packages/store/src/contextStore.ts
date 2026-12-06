@@ -13,6 +13,7 @@ import {
 } from '@continuum/core'
 import { EXPORT_FORMAT, EXPORT_VERSION, mergeFirstEvents, type Checkpoint, type CompactionResult, type FirstEvent, type GraphState, type HistoryExport, type HistoryRewrite, type RewriteResult, type VacuumResult } from './checkpoint'
 import { GraphIndex, type EdgeType, type GraphNode, type UpsertInput } from './graphIndex'
+import { externalizeRuns, snapshotOf, sortedNodes, withStoredCoverage, type StoreSnapshot } from './graphState'
 import { assertValidExport } from './exportFormat'
 import { canonicalJson, hashRecord } from './hash'
 import { keys, kindOf } from './keys'
@@ -28,10 +29,7 @@ type DatabaseSync = InstanceType<typeof DatabaseSync>
 const PRIVATE_DIR_MODE = 0o700
 const PRIVATE_FILE_MODE = 0o600
 
-export interface StoreSnapshot {
-  nodes: GraphNode[]
-  edges: string[]
-}
+export type { StoreSnapshot } from './graphState'
 
 interface NodeRow {
   key: string
@@ -249,16 +247,16 @@ export class ContextStore implements Mutations {
       }
       const checkpoint = previous && {
         ...previous,
-        state: this.externalizeRuns(rewrite.state(this.inlineRuns(previous.state))),
+        state: externalizeRuns(this, rewrite.state(this.inlineRuns(previous.state))),
         firstEvents: previous.firstEvents.flatMap((entry) => {
           const event = rewrite.event(this.selfContained(entry.event))
-          return event ? [{ seq: entry.seq, event: this.withStoredCoverage(event) }] : []
+          return event ? [{ seq: entry.seq, event: withStoredCoverage(this, event) }] : []
         }),
       }
       this.db.exec('DELETE FROM events')
       const insert = this.db.prepare('INSERT INTO events (seq, type, payload, evidence, source, occurred_at, revision) VALUES (?, ?, ?, ?, ?, ?, ?)')
       for (const { seq, event } of kept) {
-        const stored = this.withStoredCoverage(event)
+        const stored = withStoredCoverage(this, event)
         insert.run(seq, stored.type, canonicalJson(stored.payload), stored.evidence, stored.source, stored.occurredAt, stored.revision ?? null)
       }
       if (checkpoint && previous) {
@@ -269,7 +267,7 @@ export class ContextStore implements Mutations {
           .run(gzipSync(JSON.stringify(checkpoint.state)), JSON.stringify(checkpoint.firstEvents))
       }
       this.writeState(checkpoint?.state ?? { nodes: [], edges: [] })
-      for (const { event } of kept) project(this, this.withStoredCoverage(event))
+      for (const { event } of kept) project(this, withStoredCoverage(this, event))
       this.deleteUnreferencedObjects()
     })
     return { removedEvents, changedEvents, changedCheckpoint }
@@ -301,8 +299,8 @@ export class ContextStore implements Mutations {
     this.transaction(() => {
       const { checkpoint } = history
       if (checkpoint) {
-        const state = this.externalizeRuns(checkpoint.state)
-        const firstEvents = checkpoint.firstEvents.map((entry) => ({ seq: entry.seq, event: this.withStoredCoverage(entry.event) }))
+        const state = externalizeRuns(this, checkpoint.state)
+        const firstEvents = checkpoint.firstEvents.map((entry) => ({ seq: entry.seq, event: withStoredCoverage(this, entry.event) }))
         this.db
           .prepare('INSERT INTO checkpoints (id, seq, created_at, state, first_events) VALUES (1, ?, ?, ?, ?)')
           .run(checkpoint.seq, checkpoint.createdAt, gzipSync(JSON.stringify(state)), JSON.stringify(firstEvents))
@@ -310,7 +308,7 @@ export class ContextStore implements Mutations {
       }
       const insert = this.db.prepare('INSERT INTO events (seq, type, payload, evidence, source, occurred_at, revision) VALUES (?, ?, ?, ?, ?, ?, ?)')
       for (const { seq, event } of history.events) {
-        const stored = this.withStoredCoverage(event)
+        const stored = withStoredCoverage(this, event)
         insert.run(seq, stored.type, canonicalJson(stored.payload), stored.evidence, stored.source, stored.occurredAt, stored.revision ?? null)
         project(this, stored)
       }
@@ -476,12 +474,7 @@ export class ContextStore implements Mutations {
 
   /** Deterministic dump of the projected graph, for tests and debugging. */
   snapshot(): StoreSnapshot {
-    const nodes = sortedNodes(this.graphIndex)
-    const edges = this.graphIndex
-      .allEdges()
-      .map((edge) => `${edge.from} -${edge.type}-> ${edge.to}`)
-      .sort()
-    return { nodes, edges }
+    return snapshotOf(this.graphIndex)
   }
 
   // ── internals ──────────────────────────────────────────────────
@@ -505,13 +498,6 @@ export class ContextStore implements Mutations {
     }
   }
 
-  /** A check.recorded event with inline coverage, as stored: the manifest becomes an object named by hash. */
-  private withStoredCoverage(event: ContinuumEvent): ContinuumEvent {
-    if (event.type !== 'check.recorded' || !event.payload.ranAgainst) return event
-    const { ranAgainst, ...payload } = event.payload
-    return { ...event, payload: { ...payload, coverage: this.putCoverage(ranAgainst) } }
-  }
-
   /** Check nodes carry their last run inline (`props.lastRun`), so a rewrite can see and change its coverage. */
   private inlineRuns(state: GraphState): GraphState {
     return {
@@ -524,29 +510,6 @@ export class ContextStore implements Mutations {
         const ranAgainst = rest.ranAgainst ?? (coverage ? this.getObject(coverage)?.value : undefined) ?? {}
         const { lastRunHash: _hash, ...props } = node.props
         return { ...node, props: { ...props, lastRun: { ...rest, ranAgainst } } }
-      }),
-    }
-  }
-
-  /** Stores inline runs and memory records again under their new hashes, the reverse of inlineRuns. */
-  private externalizeRuns(state: GraphState): GraphState {
-    const informs = new Map(state.edges.filter((edge) => edge.type === 'informs').map((edge) => [edge.from, edge.to.slice('task:'.length)]))
-    return {
-      ...state,
-      nodes: state.nodes.map((node) => {
-        if (node.kind === 'check' && node.props.lastRun) {
-          const { lastRun, ...props } = node.props
-          const { ranAgainst, ...run } = lastRun as { ranAgainst: Record<IdentityKey, ContentHash> }
-          const runHash = this.putObject('check-run', { ...run, coverage: this.putCoverage(ranAgainst) })
-          return { ...node, hash: runHash, history: node.history.includes(runHash) ? node.history : [...node.history, runHash], props: { ...props, lastRunHash: runHash } }
-        }
-        if (node.kind === 'memory') {
-          const { anchors, kind, title, body } = node.props
-          const id = node.key.slice('memory:'.length)
-          const recordHash = this.putObject('memory', { id, kind, title, body, taskId: informs.get(node.key), anchors })
-          return { ...node, hash: recordHash, props: { ...node.props, recordHash } }
-        }
-        return node
       }),
     }
   }
@@ -621,12 +584,4 @@ function toEvent(row: EventRow): ContinuumEvent {
     occurredAt: row.occurred_at,
     ...(row.revision ? { revision: row.revision } : {}),
   } as ContinuumEvent
-}
-
-function sortedNodes(graph: GraphIndex): GraphNode[] {
-  const all: GraphNode[] = []
-  for (const kind of ['project', 'task', 'session', 'file', 'symbol', 'check', 'memory'] as const) {
-    for (const key of graph.keysOfKind(kind)) all.push(graph.get(key) as GraphNode)
-  }
-  return all.sort((a, b) => a.key.localeCompare(b.key)).map((node) => ({ ...node, props: JSON.parse(canonicalJson(node.props)) }))
 }
