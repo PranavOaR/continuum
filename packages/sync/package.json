@@ -1,0 +1,19 @@
+{
+  "name": "@continuum/sync",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Continuum Cloud sync protocol: request schemas, limits, batching and redaction shared by the client and the server.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@continuum/core": "*",
+    "zod": "4.6.7"
+  },
+  "license": "UNLICENSED"
+}
