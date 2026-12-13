@@ -42,7 +42,7 @@ export const MOCK_PROJECTS: readonly Project[] = [
     repositoryName: 'docs-site',
     branch: 'main',
     stack: ['Astro', 'Markdown', 'TypeScript'],
-    lastActiveAgent: 'chatgpt',
+    lastActiveAgent: 'antigravity',
     updatedAt: minutesAgo(5 * DAY),
   },
 ]
