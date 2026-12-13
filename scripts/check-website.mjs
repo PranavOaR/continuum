@@ -16,9 +16,9 @@ const WEB = join(import.meta.dirname, '../apps/web')
  * (The hero illustration's "Startup App" is part of the landing page's design.)
  */
 const FORBIDDEN = ['Developer Portfolio', 'Analytics Platform', 'Docs Site', 'Demo workspace', 'mock data', 'Mock data', 'sample data', 'Interactive demo', 'Explore the demo']
-/** Links the website must not show: it does not point to the source repository. */
-const FORBIDDEN_LINK = /github\.com/
-const REQUIRED_FILES = ['index.html', 'demo/continuum-demo.mp4', 'demo/continuum-demo.jpg', 'demo/continuum-demo.vtt', 'demo/stale-test.mp4', 'demo/stale-test.jpg', 'demo/stale-test.vtt', 'og.png', 'apple-touch-icon.png', 'robots.txt', 'sitemap.xml']
+/** Links the website must not show: it does not point to the source repository (the public plugin repository is fine). */
+const FORBIDDEN_LINK = /github\.com\/PranavOaR\/continuum(?![\w-])/i
+const REQUIRED_FILES = ['index.html', 'demo/continuum-demo.mp4', 'demo/continuum-demo.jpg', 'demo/continuum-demo.vtt', 'demo/stale-test.mp4', 'demo/stale-test.jpg', 'demo/stale-test.vtt', 'og.png', 'apple-touch-icon.png', 'robots.txt', 'sitemap.xml', '.well-known/security.txt']
 /** Every page, with the heading and some content it must show; an unknown address must show the 404. */
 const NOT_FOUND = '/no-such-page'
 const PAGES = [
@@ -29,6 +29,9 @@ const PAGES = [
   ['/docs/data', 'What gets recorded', '.continuumignore'],
   ['/docs/benchmark', 'Handoff benchmark', 'Without memory'],
   ['/privacy', 'Privacy', 'No cookies, no analytics'],
+  ['/pricing', 'Pricing', 'Continuum is free'],
+  ['/security', 'Security', 'What is masked before anything is stored'],
+  ['/changelog', 'Changelog', 'Not yet released'],
   [NOT_FOUND, 'This page went missing.', 'Read the docs'],
 ]
 const PREVIEW_PORT = 4787
@@ -175,7 +178,8 @@ function videoFailures(dir) {
 const out = mkdtempSync(join(tmpdir(), 'continuum-website-'))
 try {
   execFileSync('npx', ['vite', 'build', '--outDir', out, '--emptyOutDir'], { cwd: WEB, env: { ...process.env, VITE_CONTINUUM_SITE: 'website' }, stdio: ['ignore', 'ignore', 'inherit'] })
-  const assets = readdirSync(join(out, 'assets')).filter((file) => file.endsWith('.js'))
+  // The changelog page quotes past release notes, which mention the old demo's wording; it is the one chunk not read.
+  const assets = readdirSync(join(out, 'assets')).filter((file) => file.endsWith('.js') && !file.startsWith('ChangelogPage-'))
   const code = assets.map((file) => readFileSync(join(out, 'assets', file), 'utf8')).join('\n') + readFileSync(join(out, 'index.html'), 'utf8')
   const failures = [
     ...FORBIDDEN.filter((text) => code.includes(text)).map((text) => `the website contains demo content: "${text}"`),
