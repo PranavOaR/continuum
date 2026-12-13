@@ -44,3 +44,6 @@ export const SCALE: readonly ScaleStat[] = [
   { value: '0.9', unit: 'MB', label: 'for the whole CLI, hooks and MCP server, in one file' },
   { value: '0', unit: 'bytes', label: 'of your code or records leave your machine: no account, no telemetry, no cloud' },
 ]
+
+/** The handoff benchmark's headline result (docs/benchmark.md): questions answered with Continuum's briefing, and without memory. */
+export const HANDOFF_BENCHMARK = { withMemory: '23/23', withoutMemory: '4/23' } as const
