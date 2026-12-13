@@ -1,21 +1,16 @@
 import type { ReactNode } from 'react'
+import { cn } from '../../utils/cn'
 
-/** The numbered label above a section title: `01 —— HOW IT WORKS`. */
-export function Eyebrow({ index, children }: { index: string; children: ReactNode }) {
-  return (
-    <p className="mb-4 flex items-center gap-3 label-mono text-accent">
-      <span>{index}</span>
-      <span aria-hidden className="h-px w-8 bg-accent/40" />
-      <span className="text-muted">{children}</span>
-    </p>
-  )
+/** The small label above a section title, set as a soft blue pill. */
+export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cn('mb-5 inline-flex rounded-full bg-accent-tint px-3 py-1 text-[13px] font-medium tracking-[-0.005em] text-accent', className)}>{children}</p>
 }
 
 export function SectionTitle({ children, lead }: { children: ReactNode; lead?: ReactNode }) {
   return (
-    <div className="mb-10 max-w-[640px]">
-      <h2 className="text-[30px] leading-[1.15] font-normal tracking-display text-fg sm:text-[36px]">{children}</h2>
-      {lead && <p className="mt-4 text-[17px] leading-[1.6] text-muted">{lead}</p>}
+    <div data-reveal className="mb-12 max-w-[720px]">
+      <h2 className="text-[30px] leading-[1.1] font-medium tracking-[-0.03em] text-balance text-fg sm:text-[40px] lg:text-[48px]">{children}</h2>
+      {lead && <p className="mt-5 max-w-[620px] text-[17px] leading-[1.6] text-pretty text-muted">{lead}</p>}
     </div>
   )
 }

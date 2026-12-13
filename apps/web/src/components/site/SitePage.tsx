@@ -11,7 +11,7 @@ export function SitePage({ title, children }: { title: string; children: ReactNo
   return (
     <div className="flex min-h-dvh flex-col bg-bg">
       <SiteHeader />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 pt-20">{children}</main>
       <SiteFooter />
     </div>
   )

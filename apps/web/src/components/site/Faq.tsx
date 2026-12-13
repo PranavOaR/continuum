@@ -19,9 +19,9 @@ export function WithCode({ text }: { text: string }) {
 
 export function Faq() {
   return (
-    <section id="faq" className="scroll-mt-16 border-t border-line py-24">
+    <section id="faq" className="scroll-mt-24 py-24">
       <div className="mx-auto max-w-[1160px] px-4 sm:px-8">
-        <Eyebrow index="07">FAQ</Eyebrow>
+        <Eyebrow>FAQ</Eyebrow>
         <SectionTitle>Questions, answered.</SectionTitle>
         <div className="max-w-[820px] divide-y divide-line border-y border-line">
           {FAQ.map((item) => (

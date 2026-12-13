@@ -4,6 +4,9 @@ import { cn } from "../../utils/cn";
 const THREAD = "M6 22C6 13 16 11 16 16s10 3 10-6";
 const NAME = "continuum";
 
+/** `sky`: drawn in white, for the website's blue hero and footer. */
+export type LogoTone = "default" | "sky";
+
 /**
  * Seven chips that the mark breaks into on hover. Each has its pose on the thread (position, tangent angle
  * and a squash so it reads as a piece of the line, or of the ring and accent dot at the ends) and its slot
@@ -19,6 +22,7 @@ const CHIPS = [
     ox: 6.3,
     oy: 18.42,
     cls: "fill-bg stroke-fg",
+    sky: "fill-transparent stroke-white",
     stroke: true,
   },
   {
@@ -30,6 +34,7 @@ const CHIPS = [
     ox: 8.01,
     oy: 9.98,
     cls: "fill-fg",
+    sky: "fill-white",
   },
   {
     x: 11.95,
@@ -40,6 +45,7 @@ const CHIPS = [
     ox: 15.83,
     oy: 6.0,
     cls: "fill-fg",
+    sky: "fill-white",
   },
   {
     x: 16,
@@ -50,6 +56,7 @@ const CHIPS = [
     ox: 11.93,
     oy: 25.14,
     cls: "fill-fg",
+    sky: "fill-white",
   },
   {
     x: 20.05,
@@ -60,6 +67,7 @@ const CHIPS = [
     ox: 20.54,
     oy: 24.91,
     cls: "fill-fg",
+    sky: "fill-white",
   },
   {
     x: 24.5,
@@ -70,6 +78,7 @@ const CHIPS = [
     ox: 25.82,
     oy: 17.91,
     cls: "fill-fg",
+    sky: "fill-white",
   },
   {
     x: 26,
@@ -80,6 +89,7 @@ const CHIPS = [
     ox: 23.66,
     oy: 9.57,
     cls: "fill-accent",
+    sky: "fill-white",
   },
 ];
 
@@ -89,7 +99,14 @@ const CHIPS = [
  * spin once like a loader, then snap back into the thread; the accent dot pops with a ripple and the
  * letters of the name roll over. See `.cn-logo` in globals.css.
  */
-export function LogoMark({ className }: { className?: string }) {
+export function LogoMark({
+  className,
+  tone = "default",
+}: {
+  className?: string;
+  tone?: LogoTone;
+}) {
+  const isSky = tone === "sky";
   return (
     <svg
       viewBox="0 0 32 32"
@@ -100,25 +117,41 @@ export function LogoMark({ className }: { className?: string }) {
       <g className="cn-logo-whole">
         <path
           d={THREAD}
-          className="cn-logo-thread stroke-fg"
+          className={cn("cn-logo-thread", isSky ? "stroke-white" : "stroke-fg")}
           strokeWidth="2.4"
           strokeLinecap="round"
         />
-        <circle cx="16" cy="16" r="1.9" className="cn-logo-handoff fill-fg" />
+        <circle
+          cx="16"
+          cy="16"
+          r="1.9"
+          className={cn("cn-logo-handoff", isSky ? "fill-white" : "fill-fg")}
+        />
         <circle
           cx="6"
           cy="22"
           r="3"
-          className="cn-logo-start fill-bg stroke-fg"
+          className={cn(
+            "cn-logo-start",
+            isSky ? "fill-transparent stroke-white" : "fill-bg stroke-fg",
+          )}
           strokeWidth="2"
         />
-        <circle cx="26" cy="10" r="3.4" className="cn-logo-end fill-accent" />
+        <circle
+          cx="26"
+          cy="10"
+          r="3.4"
+          className={cn("cn-logo-end", isSky ? "fill-white" : "fill-accent")}
+        />
       </g>
       <circle
         cx="26"
         cy="10"
         r="3.4"
-        className="cn-logo-ripple stroke-accent"
+        className={cn(
+          "cn-logo-ripple",
+          isSky ? "stroke-white" : "stroke-accent",
+        )}
         strokeWidth="1"
       />
       <g className="cn-logo-orbit">
@@ -130,7 +163,7 @@ export function LogoMark({ className }: { className?: string }) {
             width="4.6"
             height="4.6"
             rx="1.4"
-            className={cn("cn-logo-chip", c.cls)}
+            className={cn("cn-logo-chip", isSky ? c.sky : c.cls)}
             strokeWidth={c.stroke ? 1.4 : undefined}
             style={
               {
@@ -151,11 +184,22 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({
+  className,
+  tone = "default",
+}: {
+  className?: string;
+  tone?: LogoTone;
+}) {
   return (
     <span className={cn("cn-logo inline-flex items-center gap-2", className)}>
-      <LogoMark />
-      <span className="cn-logo-name text-[18px] font-medium tracking-[-0.035em] text-fg">
+      <LogoMark tone={tone} />
+      <span
+        className={cn(
+          "cn-logo-name text-[18px] font-medium tracking-[-0.035em] transition-colors",
+          tone === "sky" ? "text-white" : "text-fg",
+        )}
+      >
         <span className="sr-only">{NAME}</span>
         <span aria-hidden className="inline-flex">
           {NAME.split("").map((ch, i) => (
