@@ -3,14 +3,17 @@ import benchmark from './docs/benchmark.md?raw'
 import commands from './docs/commands.md?raw'
 import data from './docs/data.md?raw'
 import gettingStarted from './docs/getting-started.md?raw'
+import { DOCS_INDEX, type DocsFile } from './docsIndex'
 
-/** The docs, in sidebar order. The Markdown files are part of the site, never visitor input. */
-export const DOCS_PAGES = [
-  { slug: '', title: 'Getting started', markdown: gettingStarted },
-  { slug: 'agents', title: 'Agents', markdown: agents },
-  { slug: 'commands', title: 'Commands', markdown: commands },
-  { slug: 'data', title: 'What gets recorded', markdown: data },
-  { slug: 'benchmark', title: 'Handoff benchmark', markdown: benchmark },
-] as const
+export { docsPath } from './docsIndex'
 
-export const docsPath = (slug: string) => (slug ? `/docs/${slug}` : '/docs')
+const MARKDOWN: Record<DocsFile, string> = {
+  'getting-started.md': gettingStarted,
+  'agents.md': agents,
+  'commands.md': commands,
+  'data.md': data,
+  'benchmark.md': benchmark,
+}
+
+/** The docs, in sidebar order, with their Markdown. The Markdown files are part of the site, never visitor input. */
+export const DOCS_PAGES = DOCS_INDEX.map((page) => ({ ...page, markdown: MARKDOWN[page.file] }))
