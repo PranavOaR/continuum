@@ -1,4 +1,5 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, CSSProperties } from 'react'
+import { cn } from '../../utils/cn'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { HandoffTransferArt, LocalSwarmArt, RetrievalGraphArt } from './featureArt/motionArt'
 import { ChangeScanArt, EvidenceOrbitsArt, MemoryLayersArt } from './featureArt/structureArt'
@@ -6,7 +7,7 @@ import { ChangeScanArt, EvidenceOrbitsArt, MemoryLayersArt } from './featureArt/
 interface Feature {
   title: string
   body: string
-  Art: ComponentType<{ isAnimated: boolean }>
+  Art: ComponentType<{ isAnimated: boolean; className?: string }>
 }
 
 const FEATURES: readonly Feature[] = [
@@ -42,21 +43,33 @@ const FEATURES: readonly Feature[] = [
   },
 ]
 
+/** Bento rhythm on wide screens: a wide tile, then a narrow one, alternating sides row by row. */
+const WIDE = new Set([0, 3, 4])
+
 export function FeatureList() {
   const isAnimated = !useReducedMotion()
   return (
-    <div>
-      <ul className="grid gap-x-14 gap-y-12 md:grid-cols-2">
-        {FEATURES.map(({ title, body, Art }) => (
-          <li key={title} className="flex gap-5">
-            <Art isAnimated={isAnimated} />
-            <div className="min-w-0 pt-0.5">
-              <h3 className="text-[17px] font-medium tracking-[-0.015em] text-fg">{title}</h3>
-              <p className="mt-1.5 text-[15px] leading-[1.6] text-muted">{body}</p>
+    <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {FEATURES.map(({ title, body, Art }, index) => {
+        const isWide = WIDE.has(index)
+        return (
+          <li
+            key={title}
+            data-reveal
+            style={{ '--reveal-delay': `${(index % 3) * 80}ms` } as CSSProperties}
+            className={cn(
+              'site-tile flex min-w-0 flex-col gap-8 overflow-hidden p-7 sm:p-8',
+              isWide && 'lg:col-span-2 lg:flex-row lg:items-center lg:justify-between lg:gap-12',
+            )}
+          >
+            <div className={cn('min-w-0', isWide && 'lg:max-w-[440px]', 'order-2', isWide && 'lg:order-1')}>
+              <h3 className="text-[20px] leading-[1.25] font-medium tracking-[-0.02em] text-balance text-fg sm:text-[22px]">{title}</h3>
+              <p className="mt-2.5 text-[15px] leading-[1.6] text-pretty text-muted">{body}</p>
             </div>
+            <Art isAnimated={isAnimated} className={cn('order-1 size-28 rounded-2xl shadow-[0_18px_40px_-18px_rgb(40_46_120/0.4)]', isWide && 'lg:order-2 lg:size-44 lg:rounded-3xl')} />
           </li>
-        ))}
-      </ul>
-    </div>
+        )
+      })}
+    </ul>
   )
 }

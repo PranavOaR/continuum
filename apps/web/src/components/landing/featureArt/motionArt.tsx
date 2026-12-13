@@ -2,6 +2,7 @@ import { ArtFrame, Twinkle } from './ArtFrame'
 import { between, createRandom, pointInDisc, round } from './random'
 
 interface ArtProps {
+  className?: string
   isAnimated: boolean
 }
 
@@ -29,9 +30,9 @@ function Cluster({ seed, cx, isAnimated }: { seed: number; cx: number; isAnimate
   )
 }
 
-export function HandoffTransferArt({ isAnimated }: ArtProps) {
+export function HandoffTransferArt({ isAnimated, className }: ArtProps) {
   return (
-    <ArtFrame isAnimated={isAnimated}>
+    <ArtFrame isAnimated={isAnimated} className={className}>
       {ARCS.map((arc) => (
         <path key={arc} d={arc} stroke="white" strokeOpacity={0.3} strokeWidth={0.7} strokeDasharray="0.1 2" strokeLinecap="round" />
       ))}
@@ -110,10 +111,10 @@ function pulse(hop: number) {
   return { keyTimes: `0;${at};${round(at + 0.06)};${round(Math.min(at + 0.3, 0.98))};1` }
 }
 
-export function RetrievalGraphArt({ isAnimated }: ArtProps) {
+export function RetrievalGraphArt({ isAnimated, className }: ArtProps) {
   const { nodes, edges, depth } = GRAPH
   return (
-    <ArtFrame isAnimated={isAnimated}>
+    <ArtFrame isAnimated={isAnimated} className={className}>
       {edges.map(([a, b]) => (
         <g key={`${a}-${b}`}>
           <line x1={nodes[a].x} y1={nodes[a].y} x2={nodes[b].x} y2={nodes[b].y} stroke="white" strokeOpacity={0.22} strokeWidth={0.6} />
@@ -145,7 +146,7 @@ export function RetrievalGraphArt({ isAnimated }: ArtProps) {
 
 /* ── Local-first: a swarm that stays inside the device boundary ── */
 
-export function LocalSwarmArt({ isAnimated }: ArtProps) {
+export function LocalSwarmArt({ isAnimated, className }: ArtProps) {
   const random = createRandom(131)
   const particles = Array.from({ length: 46 }, () => {
     const center = pointInDisc(random, 40, 40, 17)
@@ -161,7 +162,7 @@ export function LocalSwarmArt({ isAnimated }: ArtProps) {
   })
 
   return (
-    <ArtFrame isAnimated={isAnimated}>
+    <ArtFrame isAnimated={isAnimated} className={className}>
       <rect x={13} y={13} width={54} height={54} rx={9} stroke="white" strokeOpacity={0.55} strokeWidth={0.8} strokeDasharray="1.5 2.5" />
       <rect x={34} y={34} width={12} height={12} rx={2.5} stroke="white" strokeOpacity={0.9} strokeWidth={0.9} />
       {[0, 1, 2].map((pin) => (

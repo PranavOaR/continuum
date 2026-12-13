@@ -29,7 +29,7 @@ export function DemoVideo({ video: source = DEMO_VIDEO }: { video?: SiteVideo })
 
   return (
     <figure>
-      <div className="relative overflow-hidden rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_40px_-12px_rgb(0_0_0/0.18)]">
+      <div className="site-ring relative overflow-hidden bg-surface">
         <video
           ref={video}
           className="block aspect-video w-full bg-surface focus:outline-none"
@@ -50,11 +50,11 @@ export function DemoVideo({ video: source = DEMO_VIDEO }: { video?: SiteVideo })
             type="button"
             onClick={play}
             aria-label={`Play ${source.label} (${source.length}, with sound)`}
-            className="absolute inset-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent"
+            className="absolute inset-0 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent"
           />
         )}
         {state === 'failed' && (
-          <div role="status" className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg border border-line bg-surface/95 px-4 py-3 text-[13.5px] shadow-sm backdrop-blur">
+          <div role="status" className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-line bg-surface/95 px-4 py-3 text-[13.5px] shadow-sm backdrop-blur">
             <span className="text-muted">This browser can’t play the video here.</span>
             <a href={source.src} target="_blank" rel="noopener" className="font-medium text-accent underline-offset-4 hover:underline">
               Open the video

@@ -96,9 +96,9 @@ function ScaleStrip() {
 /** The home page's measured numbers, each with how it was measured. */
 export function Measured() {
   return (
-    <section id="measured" className="scroll-mt-16 border-t border-line py-24">
+    <section id="measured" className="scroll-mt-24 py-24">
       <div className="mx-auto max-w-[1160px] px-4 sm:px-8">
-        <Eyebrow index="05">Measured</Eyebrow>
+        <Eyebrow>Measured</Eyebrow>
         <SectionTitle lead="Continuum runs on every session start and every edit, so it has to stay out of the way. These numbers are measured, not estimated.">
           Fast enough to forget it’s there.
         </SectionTitle>
