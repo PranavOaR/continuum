@@ -6,6 +6,9 @@ export const HOME_SECTIONS = [
   { id: 'features', label: 'Features' },
 ] as const
 
+/** The home page's hero: the header is tinted for its sky until this scrolls away. */
+export const HERO_ID = 'product'
+
 export const SPY_IDS = HOME_SECTIONS.map((section) => section.id)
 
 /** A home-page section, as a link from the home page itself or from any other page. */

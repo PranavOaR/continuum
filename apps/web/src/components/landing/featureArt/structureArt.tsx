@@ -2,6 +2,7 @@ import { ArtFrame, Twinkle } from './ArtFrame'
 import { between, createRandom, round } from './random'
 
 interface ArtProps {
+  className?: string
   isAnimated: boolean
 }
 
@@ -18,9 +19,9 @@ function ellipsePath(cy: number) {
   return `M ${40 + RING_RX} ${cy} A ${RING_RX} ${RING_RY} 0 1 1 ${40 - RING_RX} ${cy} A ${RING_RX} ${RING_RY} 0 1 1 ${40 + RING_RX} ${cy}`
 }
 
-export function MemoryLayersArt({ isAnimated }: ArtProps) {
+export function MemoryLayersArt({ isAnimated, className }: ArtProps) {
   return (
-    <ArtFrame isAnimated={isAnimated}>
+    <ArtFrame isAnimated={isAnimated} className={className}>
       <g stroke="white" strokeOpacity={0.25} strokeWidth={0.6}>
         <line x1={16} y1={20} x2={16} y2={56} />
         <line x1={64} y1={20} x2={64} y2={56} />
@@ -86,7 +87,7 @@ const SCAN_SECONDS = 3.6
 const SCAN_FROM = 8
 const SCAN_TO = 72
 
-export function ChangeScanArt({ isAnimated }: ArtProps) {
+export function ChangeScanArt({ isAnimated, className }: ArtProps) {
   const random = createRandom(7)
   const cells = Array.from({ length: GRID * GRID }, (_, index) => {
     const row = Math.floor(index / GRID)
@@ -97,7 +98,7 @@ export function ChangeScanArt({ isAnimated }: ArtProps) {
   })
 
   return (
-    <ArtFrame isAnimated={isAnimated}>
+    <ArtFrame isAnimated={isAnimated} className={className}>
       {cells.map((cell) => {
         const revealAt = round((cell.y - SCAN_FROM) / (SCAN_TO - SCAN_FROM))
         const reveal = { values: '0;0;1;1', keyTimes: `0;${revealAt};${Math.min(revealAt + 0.04, 0.99)};1` }
@@ -138,7 +139,7 @@ export function ChangeScanArt({ isAnimated }: ArtProps) {
 const ORBIT_TILTS = [0, 60, 120]
 const ORBIT_PATH = 'M 66 40 A 26 9 0 1 1 14 40 A 26 9 0 1 1 66 40'
 
-export function EvidenceOrbitsArt({ isAnimated }: ArtProps) {
+export function EvidenceOrbitsArt({ isAnimated, className }: ArtProps) {
   const random = createRandom(23)
   const sparkles = Array.from({ length: 26 }, () => ({
     x: round(between(random, 6, 74)),
@@ -148,7 +149,7 @@ export function EvidenceOrbitsArt({ isAnimated }: ArtProps) {
   }))
 
   return (
-    <ArtFrame isAnimated={isAnimated}>
+    <ArtFrame isAnimated={isAnimated} className={className}>
       {sparkles.map((sparkle) => (
         <circle key={`${sparkle.x}-${sparkle.y}`} cx={sparkle.x} cy={sparkle.y} r={0.5} fill="white" opacity={0.3}>
           {isAnimated && <Twinkle low={0.1} high={0.7} dur={sparkle.dur} offset={sparkle.offset} />}

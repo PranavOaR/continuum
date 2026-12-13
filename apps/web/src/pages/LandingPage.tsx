@@ -1,8 +1,7 @@
 import { ArrowRight, Play } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { ActivityFlow } from '../components/landing/ActivityFlow'
 import { FeatureList } from '../components/landing/FeatureList'
-import { HeroPreview } from '../components/landing/HeroPreview'
 import { useScrollSpy } from '../components/landing/useScrollSpy'
 import { Faq } from '../components/site/Faq'
 import { Measured } from '../components/site/Measured'
@@ -10,7 +9,8 @@ import { Eyebrow, SectionTitle } from '../components/site/SectionHeading'
 import { SiteFooter } from '../components/site/SiteFooter'
 import { SiteHeader } from '../components/site/SiteHeader'
 import { SPY_IDS } from '../components/site/siteNav'
-import { buttonClass } from '../components/shared/buttonClass'
+import { useReveal } from '../components/site/useReveal'
+import { cn } from '../utils/cn'
 import { AgentPicker } from '../components/site/AgentPicker'
 import { DemoVideo } from '../components/site/DemoVideo'
 import { InstallCommand } from '../components/site/InstallCommand'
@@ -29,53 +29,53 @@ const PROBLEMS = [
 function ThreadUnderline() {
   return (
     <svg aria-hidden viewBox="0 0 300 24" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3.5 w-full overflow-visible" fill="none">
-      <path d="M2 16 C 60 4, 110 22, 160 12 S 250 4, 298 14" pathLength={1} className="cn-draw stroke-accent" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="298" cy="14" r="4" className="fill-accent" />
+      <path d="M2 16 C 60 4, 110 22, 160 12 S 250 4, 298 14" pathLength={1} className="cn-draw stroke-white/90" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="298" cy="14" r="4.5" className="fill-white" />
     </svg>
   )
 }
 
+const CONTAINER = 'mx-auto max-w-[1160px] px-4 sm:px-8'
+
+/** Staggers the rise of a group of revealed elements. */
+const revealDelay = (ms: number) => ({ '--reveal-delay': `${ms}ms` }) as CSSProperties
 
 function Hero() {
   return (
-    <section id="product" className="relative scroll-mt-16 overflow-hidden">
-      <div aria-hidden className="cn-glow absolute inset-0" />
-      <div aria-hidden className="cn-dots cn-dots-fade absolute inset-0 opacity-70" />
-      <div className="relative mx-auto grid max-w-[1160px] items-center gap-12 px-4 pt-16 pb-20 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:pt-24 lg:pb-28">
-        <div>
-
-          <h1 className="text-[42px] leading-[1.05] font-normal tracking-display text-fg sm:text-[56px]">
-            Your work{' '}
-            <span className="relative inline-block whitespace-nowrap">
-              continues.
-              <ThreadUnderline />
+    <section id="product" className="site-veil site-sky scroll-mt-24 overflow-hidden">
+      <div className={cn(CONTAINER, 'relative z-[2] grid items-center gap-14 pt-36 pb-[clamp(11rem,18vh,15rem)] lg:grid-cols-[1.1fr_1fr] lg:pt-44')}>
+        <div className="site-on-sky">
+          <h1 data-reveal className="text-[44px] leading-[1.04] font-medium tracking-[-0.04em] sm:text-[60px] lg:text-[62px]">
+            <span className="block">
+              Your work{' '}
+              <span className="relative inline-block whitespace-nowrap">
+                continues.
+                <ThreadUnderline />
+              </span>
             </span>
-            <br />
-            <span className="text-muted">Your agents change.</span>
+            <span className="block text-white/80">Your agents change.</span>
           </h1>
-          <p className="mt-6 max-w-[520px] text-[17px] leading-[1.6] text-muted">
+          <p data-reveal style={revealDelay(110)} className="mt-7 max-w-[540px] text-[17px] leading-[1.6] text-balance sm:text-[18px]">
             Switch between AI coding agents without losing your project's context, progress, or next steps. Continuum keeps track of what changed, what
             remains unfinished, and what the next agent needs to know.
           </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a href="#get-started" className={buttonClass('primary', 'md', 'h-11 px-5')}>
+          <div data-reveal style={revealDelay(220)} className="mt-9 flex flex-wrap items-center gap-3">
+            <a href="#get-started" className="site-cta inline-flex h-12 items-center gap-2.5 rounded-full px-7 text-[15.5px] font-medium [&_svg]:size-4">
               Get started <ArrowRight aria-hidden />
             </a>
-            <a href="#demo" className={buttonClass('secondary', 'md', 'h-11 px-5')}>
+            <a
+              href="#demo"
+              className="inline-flex h-12 items-center gap-2.5 rounded-full border border-white/35 bg-white/12 px-6 text-[15.5px] font-medium text-white backdrop-blur-md transition-colors hover:bg-white/20 [&_svg]:size-4"
+            >
               <Play aria-hidden /> Watch the demo
             </a>
           </div>
-          <div className="mt-10">
-            <AgentPicker label="Designed for · pick yours" />
-          </div>
         </div>
 
-        <div className="relative lg:pl-4">
-          <div aria-hidden className="absolute -inset-4 -z-0 rounded-[22px] border border-dashed border-accent/25" />
-          <div className="relative">
-            <HeroPreview />
-          </div>
+        <div data-reveal style={revealDelay(330)} className="site-ring site-ring-on-sky bg-surface p-5 sm:p-7">
+          <p className="text-[15px] font-medium tracking-[-0.01em] text-fg">Connect your agent in one command</p>
+          <p className="mt-1 mb-5 text-[13.5px] text-muted">Designed for the agents you already use. Pick yours.</p>
+          <AgentPicker />
         </div>
       </div>
     </section>
@@ -84,47 +84,47 @@ function Hero() {
 
 function DemoSection() {
   return (
-    <section id="demo" className="scroll-mt-16 border-t border-line py-24">
-      <div className="mx-auto max-w-[1160px] px-4 sm:px-8">
-        <Eyebrow index="01">See it work</Eyebrow>
+    <section id="demo" className="scroll-mt-24 pt-8 pb-24 sm:pb-28">
+      <div className={CONTAINER}>
+        <Eyebrow>See it work</Eyebrow>
         <SectionTitle lead="A real handoff, start to finish: Claude Code starts a task, Codex finishes it from Continuum's briefing, and the dashboard shows every step.">
           One task. Two agents. Nothing lost.
         </SectionTitle>
-        <DemoVideo />
-        <div className="mt-20 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-center">
-          <div>
-            <h3 className="text-[24px] leading-[1.2] font-normal tracking-[-0.02em] text-fg">A passing test, then the code moved.</h3>
-            <p className="mt-3 text-[15px] leading-[1.6] text-muted">
+        <div data-reveal>
+          <DemoVideo />
+        </div>
+        <div className="mt-24 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-center">
+          <div data-reveal>
+            <h3 className="text-[26px] leading-[1.15] font-medium tracking-[-0.03em] text-balance text-fg sm:text-[30px]">A passing test, then the code moved.</h3>
+            <p className="mt-4 text-[16px] leading-[1.6] text-pretty text-muted">
               Friday, Claude Code's tests pass. A line changes by hand before the weekend. Monday, Codex's briefing marks the check out of date before Codex trusts it, the re-run fails, and the task replay shows exactly where it went stale.
             </p>
           </div>
-          <DemoVideo video={STALE_TEST_VIDEO} />
+          <div data-reveal style={revealDelay(110)}>
+            <DemoVideo video={STALE_TEST_VIDEO} />
+          </div>
         </div>
       </div>
     </section>
   )
 }
 
-function GetStarted() {
+function ProblemSection() {
   return (
-    <section id="get-started" className="scroll-mt-16 border-t border-line bg-surface py-24">
-      <div className="mx-auto max-w-[1160px] px-4 sm:px-8">
-        <Eyebrow index="06">Get started</Eyebrow>
-        <SectionTitle lead="Needs Node.js 22.13 or newer and git. Everything runs on your machine.">Install it in a minute.</SectionTitle>
-        <ol className="grid gap-4">
-          {GET_STARTED.map((step, index) => (
-            <li
-              key={step.title}
-              className="cn-thread grid min-w-0 gap-5 rounded-lg border border-line bg-bg p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:items-center md:gap-10"
-            >
-              <div className="min-w-0">
-                <span className="font-mono text-[12px] text-subtle">0{index + 1}</span>
-                <h3 className="mt-3 text-[18px] font-normal tracking-[-0.02em] text-fg">{step.title}</h3>
-                <p className="mt-2 text-[14px] leading-[1.55] text-muted">{step.body}</p>
-              </div>
-              {step.command && (
-                <div className="min-w-0">{step.command === 'pick-agent' ? <AgentPicker /> : <InstallCommand command={step.command} />}</div>
-              )}
+    <section id="problem" className="scroll-mt-24 py-24 sm:py-28">
+      <div className={CONTAINER}>
+        <Eyebrow>The problem</Eyebrow>
+        <SectionTitle lead="Developers move between Claude Code, Codex, Cursor and ChatGPT for usage limits, model strengths, or preference. The repository moves with them. The understanding of the work does not.">
+          Your code stays. Your context disappears.
+        </SectionTitle>
+        <ol className="grid gap-4 md:grid-cols-3">
+          {PROBLEMS.map((problem, index) => (
+            <li key={problem.title} data-reveal style={revealDelay(index * 80)} className="site-tile flex min-h-[280px] flex-col p-7 sm:p-8">
+              <h3 className="text-[21px] leading-[1.25] font-medium tracking-[-0.02em] text-balance text-fg">{problem.title}</h3>
+              <p className="mt-2.5 text-[15px] leading-[1.6] text-pretty text-muted">{problem.body}</p>
+              <span aria-hidden className="mt-auto pt-8 text-[64px] leading-none font-medium tracking-[-0.05em] text-accent/25">
+                0{index + 1}
+              </span>
             </li>
           ))}
         </ol>
@@ -133,24 +133,33 @@ function GetStarted() {
   )
 }
 
-function ClosingCta() {
+/** The install steps as cards that stack as you scroll, each pinned a little below the last. */
+function GetStarted() {
   return (
-    <section className="mx-auto max-w-[1160px] px-4 pb-24 sm:px-8">
-      <div className="relative overflow-hidden rounded-2xl bg-[#141318] px-6 py-14 sm:px-12">
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(36rem_20rem_at_100%_0%,rgb(91_69_255/0.45),transparent_70%)]" />
-        <svg aria-hidden viewBox="0 0 600 200" className="absolute right-0 bottom-0 hidden h-full w-1/2 md:block" fill="none" preserveAspectRatio="xMaxYMax meet">
-          <path d="M20 170 C 140 170, 180 60, 300 90 S 470 160, 580 40" stroke="rgb(244 242 238 / 0.25)" strokeWidth="2" strokeDasharray="4 6" />
-          <circle cx="20" cy="170" r="6" fill="#141318" stroke="rgb(244 242 238 / 0.6)" strokeWidth="2" />
-          <circle cx="300" cy="90" r="4" fill="rgb(244 242 238 / 0.7)" />
-          <circle cx="580" cy="40" r="8" fill="#8f7fff" />
-        </svg>
-        <div className="relative max-w-[520px]">
-          <h2 className="text-[32px] leading-[1.15] font-normal tracking-display text-[#f4f2ee] sm:text-[38px]">Stop rebuilding context. Start where the work left off.</h2>
-          <p className="mt-4 text-[16px] leading-[1.6] text-[#f4f2ee]/70">One command connects your agent. Your dashboard runs on your machine, and your code and records never leave it.</p>
-          <a href="#get-started" className={buttonClass('primary', 'md', 'mt-8 h-11 px-5')}>
-            Get started <ArrowRight aria-hidden />
-          </a>
-        </div>
+    <section id="get-started" className="scroll-mt-24 py-24 sm:py-28">
+      <div className={CONTAINER}>
+        <Eyebrow>Get started</Eyebrow>
+        <SectionTitle lead="Needs Node.js 22.13 or newer and git. Everything runs on your machine.">Install it in a minute.</SectionTitle>
+        <ol className="flex flex-col gap-6">
+          {GET_STARTED.map((step, index) => (
+            <li key={step.title} className="md:sticky" style={{ top: `calc(6.5rem + ${index} * 1.25rem)` }}>
+              <article className="site-tile grid min-w-0 gap-8 p-7 sm:p-10 md:min-h-[300px] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center md:gap-12">
+                <div className="min-w-0">
+                  <span aria-hidden className="block text-[56px] leading-none font-medium tracking-[-0.05em] text-accent sm:text-[80px]">
+                    0{index + 1}
+                  </span>
+                  <h3 className="mt-6 text-[26px] leading-[1.1] font-medium tracking-[-0.03em] text-fg sm:text-[32px]">{step.title}</h3>
+                  <p className="mt-3 text-[15.5px] leading-[1.6] text-pretty text-muted">{step.body}</p>
+                </div>
+                {step.command && (
+                  <div className="min-w-0 rounded-2xl bg-surface/70 p-4 shadow-[inset_0_0_0_1px_var(--line)] sm:p-6">
+                    {step.command === 'pick-agent' ? <AgentPicker /> : <InstallCommand command={step.command} />}
+                  </div>
+                )}
+              </article>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   )
@@ -160,6 +169,7 @@ export function LandingPage() {
   useDocumentTitle('')
   useScrollToTop()
   const activeId = useScrollSpy(SPY_IDS)
+  useReveal()
   // Arriving at /#section from another page: scroll there now, again once images have loaded and
   // shifted the layout, and whenever the hash changes.
   useEffect(() => {
@@ -182,37 +192,23 @@ export function LandingPage() {
         <Hero />
         <DemoSection />
 
-        <section id="how-it-works" className="scroll-mt-16 border-t border-line py-24">
-          <div className="mx-auto max-w-[1160px] px-4 sm:px-8">
-            <Eyebrow index="02">How it works</Eyebrow>
+        <section id="how-it-works" className="scroll-mt-24 py-24 sm:py-28">
+          <div className={CONTAINER}>
+            <Eyebrow>How it works</Eyebrow>
             <SectionTitle lead="Continuum captures supported agent activity and project changes, connects them to the work they belong to, and condenses the result into context the next agent can use.">
               From one agent's session to the next agent's context.
             </SectionTitle>
-            <ActivityFlow />
+            <div data-reveal>
+              <ActivityFlow />
+            </div>
           </div>
         </section>
 
-        <section id="problem" className="border-t border-line bg-surface py-24">
-          <div className="mx-auto max-w-[1160px] px-4 sm:px-8">
-            <Eyebrow index="03">The problem</Eyebrow>
-            <SectionTitle lead="Developers move between Claude Code, Codex, Cursor and ChatGPT for usage limits, model strengths, or preference. The repository moves with them. The understanding of the work does not.">
-              Your code stays. Your context disappears.
-            </SectionTitle>
-            <ol className="grid gap-4 md:grid-cols-3">
-              {PROBLEMS.map((problem, index) => (
-                <li key={problem.title} className="cn-thread rounded-lg border border-line bg-bg p-6">
-                  <span className="font-mono text-[12px] text-subtle">0{index + 1}</span>
-                  <h3 className="mt-6 text-[18px] font-normal tracking-[-0.02em] text-fg">{problem.title}</h3>
-                  <p className="mt-2 text-[14px] leading-[1.55] text-muted">{problem.body}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
+        <ProblemSection />
 
-        <section id="features" className="scroll-mt-16 border-t border-line py-24">
-          <div className="mx-auto max-w-[1160px] px-4 sm:px-8">
-            <Eyebrow index="04">Features</Eyebrow>
+        <section id="features" className="scroll-mt-24 py-24 sm:py-28">
+          <div className={CONTAINER}>
+            <Eyebrow>Features</Eyebrow>
             <SectionTitle lead="An evolving, evidence-backed picture of the actual software project.">More than a conversation summary.</SectionTitle>
             <FeatureList />
           </div>
@@ -221,7 +217,6 @@ export function LandingPage() {
         <Measured />
         <GetStarted />
         <Faq />
-        <ClosingCta />
       </main>
 
       <SiteFooter />
