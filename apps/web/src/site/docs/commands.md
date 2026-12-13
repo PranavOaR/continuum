@@ -33,6 +33,18 @@ Run any command with `npx getcontinuum <command>`, from inside the repository. `
 | `check` | For a pre-commit hook: lists recorded decisions whose anchored code the staged changes alter. Exits 0 whatever it finds; `--strict` exits 1 when it lists any. |
 | `serve [repo ...]` | Opens the dashboard for every connected repository, or the ones you name, on 127.0.0.1: it prints its sign-in link and opens it in your browser (`--no-open` to skip). |
 
+## Output for scripts
+
+`status`, `search`, `why`, `handoff` and `doctor` take `--json` and print one JSON document instead of text, for scripts and CI. Every document carries `"version": 1`; the number goes up only when a field is removed or changes meaning. Strings are masked by the repository's redaction rules, as the text output is.
+
+| Command | Fields |
+|---|---|
+| `status --json` | `workspace`, `revision`, `events`, `trackedFiles`, `unrecordedChanges`, `hooks` (each with `name`, `lastArrivalAt`, `isFailing`, `lastFailure`) and `checks` (each with `name`, `status`, `changed`, `ranAt`) |
+| `search <words> --json` | `query` and `results`, each with `kind`, `id`, `title`, `body`, `evidence`, `recordedAt`, `task`, `anchors`, `changed`, `resolved` and `status` |
+| `why <file> --json` | `target`, `known`, `ignored`, `decisions`, `tasks`, `checks` and `sessions` |
+| `handoff --json` | `briefing` (the text agents get) and `chars` |
+| `doctor --json` | `findings` (each with `status`: `ok`, `warn` or `fail`, `label`, `detail` and `fix`) and `failures`; it exits 1 when any check fails |
+
 ## Your data
 
 | Command | What it does |

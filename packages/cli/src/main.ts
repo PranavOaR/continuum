@@ -76,6 +76,8 @@ Used by agents
   ingest               Record one Claude Code hook payload from stdin
 
 Options
+  --json               On status, search, why, handoff and doctor: print one JSON
+                       document for scripts and CI (it carries "version": 1)
   -C, --cwd <dir>      Run as if started in <dir>
   -h, --help           Show this help
   -v, --version        Show the version
@@ -91,7 +93,7 @@ const COMMANDS: Record<string, Command> = {
   init: (io) => initCommand(io),
   start: (io) => startCommand(io),
   scan: (io) => scanCommand(io),
-  status: (io) => statusCommand(io),
+  status: (io, args) => statusCommand(io, args),
   run: (io, args) => runCommand(io, args),
   handoff: (io, args) => handoffCommand(io, args),
   search: (io, args) => searchCommand(io, args),

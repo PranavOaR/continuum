@@ -4,7 +4,8 @@ import { liveHashes } from '@continuum/context'
 import { checkStatus, type CheckStatus, type CurrentHashes } from '@continuum/core'
 import type { ContextStore } from '@continuum/store'
 import { CHECK_LABELS, columns, formatAgo, plural } from '../format'
-import { EXIT_OK, type Io } from '../io'
+import { EXIT_OK, EXIT_USAGE, type Io } from '../io'
+import { printJson, takeJsonFlag } from '../json'
 import { openWorkspace } from '@continuum/capture'
 import { hookStatuses, type HookStatus } from '../hookStatus'
 
@@ -14,7 +15,15 @@ function checkDetail(status: CheckStatus, changedCount: number, ranAt: unknown, 
   return when && !Number.isNaN(when.getTime()) ? `ran ${formatAgo(when, now)}` : 'run time unknown'
 }
 
-function checkRows(store: ContextStore, current: CurrentHashes, now: Date): string[][] {
+interface CheckLine {
+  name: string
+  status: CheckStatus
+  /** Files that changed since it ran (only when it is out of date). */
+  changed: string[]
+  ranAt: string | null
+}
+
+function checkLines(store: ContextStore, current: CurrentHashes): CheckLine[] {
   return store.graph
     .keysOfKind('check')
     .map((key) => store.graph.get(key))
@@ -23,7 +32,7 @@ function checkRows(store: ContextStore, current: CurrentHashes, now: Date): stri
     .map((node) => {
       const name = typeof node.props.name === 'string' ? node.props.name : node.key.slice('check:'.length)
       const { status, changed } = checkStatus(store.checkRun(name), current)
-      return [CHECK_LABELS[status], name, checkDetail(status, changed.length, node.props.ranAt, now)]
+      return { name, status, changed: [...changed], ranAt: typeof node.props.ranAt === 'string' ? node.props.ranAt : null }
     })
 }
 
@@ -33,13 +42,35 @@ function hookSummary({ name, health }: HookStatus, now: Date): string {
   return `${name}: last arrived ${formatAgo(new Date(health.lastArrivalAt), now)}`
 }
 
-export async function statusCommand(io: Io): Promise<number> {
+export const STATUS_USAGE = 'Usage: continuum status [--json]'
+
+export async function statusCommand(io: Io, args: readonly string[] = []): Promise<number> {
+  const flag = takeJsonFlag(args)
+  if ('error' in flag || flag.rest.length > 0) {
+    io.err(`continuum: ${'error' in flag ? flag.error : `Unexpected arguments: ${flag.rest.join(' ')}`}`)
+    io.err(STATUS_USAGE)
+    return EXIT_USAGE
+  }
   const { workspace, store } = await openWorkspace(io.cwd)
   try {
     const tree = await readWorkingTreeWithSymbols(store, workspace.root)
     const pending = diffSnapshots(recordedFiles(store), tree.files).length
+    const statuses = await hookStatuses(workspace.root)
+    const checks = checkLines(store, liveHashes(store, tree))
+    if (flag.isJson) {
+      printJson(io, {
+        workspace: workspace.root,
+        revision: tree.revision ?? null,
+        events: store.eventCount(),
+        trackedFiles: tree.files.size,
+        unrecordedChanges: pending,
+        hooks: statuses.map(({ name, health }) => ({ name, lastArrivalAt: health.lastArrivalAt, isFailing: health.isFailing, lastFailure: health.lastFailure?.message ?? null })),
+        checks,
+      })
+      return EXIT_OK
+    }
     const pendingNote = pending === 0 ? 'all recorded' : `${plural(pending, 'unrecorded change')} (run \`continuum scan\` or \`continuum start\`)`
-    const hooks = (await hookStatuses(workspace.root)).map((status, index) => [index === 0 ? 'Hooks' : '', hookSummary(status, io.now())])
+    const hooks = statuses.map((status, index) => [index === 0 ? 'Hooks' : '', hookSummary(status, io.now())])
     const summary = columns([
       ['Workspace', workspace.root],
       ['Revision', tree.revision ?? 'no commits yet'],
@@ -48,7 +79,7 @@ export async function statusCommand(io: Io): Promise<number> {
       ...hooks,
     ])
     for (const line of summary) io.out(line)
-    const rows = checkRows(store, liveHashes(store, tree), io.now())
+    const rows = checks.map((check) => [CHECK_LABELS[check.status], check.name, checkDetail(check.status, check.changed.length, check.ranAt, io.now())])
     io.out('')
     if (rows.length === 0) {
       io.out('Checks    none recorded yet. Try `continuum run -- npm test`.')

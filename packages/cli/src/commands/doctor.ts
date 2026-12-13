@@ -2,18 +2,20 @@ import type { Invocation } from '@continuum/claude-code'
 import { VERSION } from '../build'
 import { runDoctor, type DoctorEnvironment, type FindingStatus } from '../doctor'
 import { EXIT_FAILURE, EXIT_OK, EXIT_USAGE, type Io } from '../io'
+import { printJson } from '../json'
 import { openInBrowser } from '../browser'
 import { buildReport, ISSUES_URL, issueUrl } from '../report'
 import { WEB_DIST } from './serve'
 
 const MARKS: Record<FindingStatus, string> = { ok: '✓', warn: '!', fail: '✗' }
-export const DOCTOR_USAGE = 'Usage: continuum doctor [--report [--open]]'
+export const DOCTOR_USAGE = 'Usage: continuum doctor [--json | --report [--open]]'
 const REPORT_COMMAND = 'continuum doctor --report --open'
 
-type DoctorMode = 'check' | 'report' | 'open-report'
+type DoctorMode = 'check' | 'json' | 'report' | 'open-report'
 
 function parseMode(args: readonly string[]): DoctorMode | null {
   if (args.length === 0) return 'check'
+  if (args.length === 1 && args[0] === '--json') return 'json'
   const flags = new Set(args)
   if (flags.size !== args.length || !flags.has('--report')) return null
   if (flags.size === 1) return 'report'
@@ -51,7 +53,7 @@ export async function doctorCommand(
     return EXIT_USAGE
   }
   const env: DoctorEnvironment = { cwd: io.cwd, nodeVersion: process.versions.node, platform: process.platform, invocation, webDist, configDir: io.configDir, claudeConfigDir: io.claudeConfigDir, now: io.now() }
-  if (mode !== 'check') {
+  if (mode === 'report' || mode === 'open-report') {
     // A report is the answer even when checks fail, so it exits 0; printed, it goes to stdout alone, to pipe.
     const report = await buildReport({ ...env, version: VERSION, arch: process.arch })
     if (mode === 'report') io.out(report)
@@ -59,6 +61,11 @@ export async function doctorCommand(
     return EXIT_OK
   }
   const findings = await runDoctor(env)
+  if (mode === 'json') {
+    const failures = findings.filter((finding) => finding.status === 'fail').length
+    printJson(io, { findings, failures })
+    return failures > 0 ? EXIT_FAILURE : EXIT_OK
+  }
   io.out('Continuum doctor')
   for (const finding of findings) {
     io.out(`  ${MARKS[finding.status]} ${finding.label}${finding.detail ? ` (${finding.detail})` : ''}`)
