@@ -95,7 +95,7 @@ export function OverviewPage() {
             </Link>
           </div>
           {activeProjects.length === 0 ? (
-            <EmptyState icon={<FolderGit2 />} title="No recent work" description={`Nothing has been recorded in the last ${RECENT_DAYS} days. Start an agent session in a connected repository and it appears here.`} />
+            <EmptyState icon={<FolderGit2 />} title="No recent work" description={`Nothing has been recorded in the last ${RECENT_DAYS} days. Start an agent session in a connected repository and it appears here. If sessions don't show up, check that the hooks arrive:`} command="npx getcontinuum doctor" />
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
               {activeProjects.map((summary) => (

@@ -163,7 +163,11 @@ export function ActivityPage() {
       {isLoading && <LoadingBlock rows={5} label="Loading activity" />}
       {error && <ErrorState title="Could not load activity" description={error.message} />}
       {isReady && !error && events.length === 0 && !(isPaged && history.hasOlder) && (
-        <EmptyState icon={<Activity />} title="No activity matches these filters" description="Try another project, event type, or agent." />
+        hasFilters ? (
+          <EmptyState icon={<Activity />} title="No activity matches these filters" description="Try another project, event type, or agent." />
+        ) : (
+          <EmptyState icon={<Activity />} title="Nothing recorded yet" description="Agent sessions, edits, checks and commits appear here as they happen. To record what changed in the repository now:" command="npx getcontinuum scan" />
+        )
       )}
       {events.length > 0 && (
         <div className="space-y-6">
