@@ -330,85 +330,127 @@ html {
 }
 
 /*
- * Logo mark motion. At rest the mark is static. While the logo (or the link around it) is hovered or
- * keyboard-focused, a dot glides along the thread from the ring to the accent dot and back, a soft accent
- * glow travels with it, and the ring and accent dot breathe. Everything uses one easing and loops with no
- * cuts. Leaving hover fades the moving parts out and pauses them where they are, so nothing snaps back.
- * Only transform, opacity, stroke-dashoffset and offset-distance animate, so it runs the same on iPhone.
- * Reduced-motion rules above flatten it.
+ * Logo motion. At rest the logo is static. While it (or the link around it) is hovered or keyboard-focused,
+ * a 2.4s loop plays: the mark winds up as the thread pulls back into the ring, then the thread shoots out
+ * with a dot riding its tip, the accent dot pops with a ripple, and the name's letters roll over in a wave.
+ * The thread only ever retracts and redraws from the ring, so nothing jumps. Only transform, opacity, filter,
+ * stroke-dashoffset and offset-distance animate, so it runs the same on iPhone. Reduced-motion rules above
+ * flatten it to the resting logo.
  */
-.cn-logo-mark {
-  --cn-logo-ease: cubic-bezier(0.45, 0, 0.55, 1);
-  --cn-logo-dur: 1.6s;
+.cn-logo {
+  --cn-logo-dur: 2.4s;
+  --cn-logo-ease: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
+.cn-logo-mark {
+  transform-origin: 30% 70%;
+}
 .cn-logo-mark circle {
   transform-box: fill-box;
   transform-origin: center;
 }
-
-.cn-logo-glow,
+.cn-logo-thread {
+  stroke-dasharray: 1 1;
+}
+.cn-logo-ripple,
 .cn-logo-rider {
   opacity: 0;
-  transition: opacity 0.4s var(--cn-logo-ease);
 }
-
-/* One short accent dash, centred on the rider: the gap is longer than the path, so only one dash shows. */
-.cn-logo-glow {
-  stroke-dasharray: 0.22 2;
-  stroke-dashoffset: 0.11;
-  animation: cn-logo-glow var(--cn-logo-dur) var(--cn-logo-ease) infinite alternate paused;
-}
-
 .cn-logo-rider {
   offset-path: path('M6 22C6 13 16 11 16 16s10 3 10-6');
   offset-rotate: 0deg;
-  offset-distance: 0%;
-  animation: cn-logo-ride var(--cn-logo-dur) var(--cn-logo-ease) infinite alternate paused;
+  offset-distance: 100%;
 }
 
-.cn-logo-start,
-.cn-logo-end,
-.cn-logo-handoff {
-  animation: cn-logo-breathe var(--cn-logo-dur) var(--cn-logo-ease) infinite alternate paused;
+/* Each letter clips a copy of itself one line below, so rolling up one line lands on an identical letter. */
+.cn-logo-char {
+  display: inline-block;
+  overflow: hidden;
+  height: 1.2em;
+  line-height: 1.2em;
 }
-/* The ring and the accent dot breathe in turn, each swelling as the rider reaches it. */
-.cn-logo-start {
-  animation-direction: alternate-reverse;
-}
-.cn-logo-handoff {
-  animation-name: cn-logo-handoff;
+.cn-logo-char > span {
+  display: inline-block;
+  text-shadow: 0 1.2em currentColor;
 }
 
-.cn-logo:hover .cn-logo-glow,
+.cn-logo:hover .cn-logo-mark,
+:focus-visible > .cn-logo .cn-logo-mark {
+  animation: cn-logo-swing var(--cn-logo-dur) var(--cn-logo-ease) infinite;
+}
+.cn-logo:hover .cn-logo-thread,
+:focus-visible > .cn-logo .cn-logo-thread {
+  animation: cn-logo-draw var(--cn-logo-dur) var(--cn-logo-ease) infinite;
+}
 .cn-logo:hover .cn-logo-rider,
-:focus-visible > .cn-logo .cn-logo-glow,
 :focus-visible > .cn-logo .cn-logo-rider {
-  opacity: 1;
+  animation: cn-logo-ride var(--cn-logo-dur) var(--cn-logo-ease) infinite;
 }
-.cn-logo:hover .cn-logo-mark *,
-:focus-visible > .cn-logo .cn-logo-mark * {
-  animation-play-state: running;
+.cn-logo:hover .cn-logo-start,
+:focus-visible > .cn-logo .cn-logo-start {
+  animation: cn-logo-start var(--cn-logo-dur) var(--cn-logo-ease) infinite;
+}
+.cn-logo:hover .cn-logo-end,
+:focus-visible > .cn-logo .cn-logo-end {
+  animation: cn-logo-end var(--cn-logo-dur) var(--cn-logo-ease) infinite;
+}
+.cn-logo:hover .cn-logo-ripple,
+:focus-visible > .cn-logo .cn-logo-ripple {
+  animation: cn-logo-ripple var(--cn-logo-dur) cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+.cn-logo:hover .cn-logo-char > span,
+:focus-visible > .cn-logo .cn-logo-char > span {
+  animation: cn-logo-roll var(--cn-logo-dur) var(--cn-logo-ease) infinite;
+  animation-delay: calc(var(--i) * 45ms);
 }
 
+/* Wind up while the thread pulls back, swing forward as it shoots out, settle as it lands. */
+@keyframes cn-logo-swing {
+  0% { transform: scale(1) rotate(0deg); }
+  20% { transform: scale(0.9) rotate(-10deg); }
+  52% { transform: scale(1.12) rotate(5deg); }
+  70%, 100% { transform: scale(1) rotate(0deg); }
+}
+
+/* The thread retracts into the ring, then redraws from the ring to the accent dot. */
+@keyframes cn-logo-draw {
+  0% { stroke-dashoffset: 0; }
+  20% { stroke-dashoffset: 1; }
+  52%, 100% { stroke-dashoffset: 0; }
+}
+
+/* The rider sits on the tip of the thread both ways; it is hidden under the ring and the accent dot at the ends. */
 @keyframes cn-logo-ride {
-  from { offset-distance: 0%; }
-  to { offset-distance: 100%; }
+  0% { offset-distance: 100%; opacity: 0; }
+  3% { opacity: 1; }
+  20% { offset-distance: 0%; opacity: 1; }
+  52% { offset-distance: 100%; opacity: 1; }
+  56%, 100% { offset-distance: 100%; opacity: 0; }
 }
 
-@keyframes cn-logo-glow {
-  from { stroke-dashoffset: 0.11; }
-  to { stroke-dashoffset: -0.89; }
+@keyframes cn-logo-start {
+  0% { transform: scale(1); }
+  20% { transform: scale(1.3); }
+  40%, 100% { transform: scale(1); }
 }
 
-@keyframes cn-logo-breathe {
-  from { transform: scale(1); }
-  to { transform: scale(1.14); }
+@keyframes cn-logo-end {
+  0%, 10% { transform: scale(1); }
+  20% { transform: scale(0.75); }
+  52% { transform: scale(0.75); }
+  60% { transform: scale(1.35); }
+  72%, 100% { transform: scale(1); }
 }
 
-/* The middle dot dims softly while the rider is near it, so the two never overlap as two dots. */
-@keyframes cn-logo-handoff {
-  0%, 30% { opacity: 1; }
-  50% { opacity: 0.25; }
-  70%, 100% { opacity: 1; }
+@keyframes cn-logo-ripple {
+  0%, 52% { transform: scale(0.8); opacity: 0; }
+  56% { transform: scale(1); opacity: 0.7; }
+  85%, 100% { transform: scale(2.8); opacity: 0; }
+}
+
+/* Each letter rolls up onto its identical copy as the thread lands; the reset at the loop's end is invisible. */
+@keyframes cn-logo-roll {
+  0%, 46% { transform: translateY(0); filter: blur(0); }
+  56% { filter: blur(1.2px); }
+  68%, 100% { transform: translateY(-1.2em); filter: blur(0); }
 }
