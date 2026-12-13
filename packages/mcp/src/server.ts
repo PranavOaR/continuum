@@ -193,7 +193,7 @@ export function createContinuumServer(options: ServerOptions): McpServer {
       description:
         'Search everything recorded in this repository for some words: decisions, known issues, failed attempts, tasks and session notes, including old ones on other tasks that a briefing no longer shows. Each result carries its evidence label, when it was recorded, the task and code it belongs to, and whether that code changed since. Use it before deciding something that may already have been decided, or when the user asks what was done about something.',
       inputSchema: {
-        query: z.string().trim().min(1).max(MAX_QUERY_CHARS).describe('Words to look for, e.g. "webhook idempotency"'),
+        query: z.string().trim().min(1).max(MAX_QUERY_CHARS).describe('Words to look for, e.g. "webhook idempotency". A date phrase keeps only records from then: today, yesterday, this week, last week, this month, last month, last 7 days, since Monday, since 2026-11-01. A date phrase alone lists those records, newest first.'),
         limit: z.number().int().min(1).max(MAX_SEARCH_RESULTS).optional().describe(`Defaults to ${DEFAULT_SEARCH_RESULTS}`),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
@@ -202,7 +202,7 @@ export function createContinuumServer(options: ServerOptions): McpServer {
       guarded(() =>
         withStore(options.cwd, async (store, root, { redact }) => {
           const at = now()
-          const results = searchMemory(store, await currentState(store, root, at), query, { limit: limit ?? DEFAULT_SEARCH_RESULTS })
+          const results = searchMemory(store, await currentState(store, root, at), query, { limit: limit ?? DEFAULT_SEARCH_RESULTS, now: at })
           // Shown the way capture stores: masked by today's redaction rules, with nothing .continuumignore lists.
           return ok(redact(renderSearch(shareable(results, { redact, isIgnored: await loadContinuumIgnore(root) }), query, at)))
         }),

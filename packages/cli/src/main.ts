@@ -47,7 +47,8 @@ Commands
   run -- <command>     Run a check (tests, lint, build) and record it as verified
                        ${RUN_USAGE.replace('Usage: ', '')}
   handoff              Print where the project left off, for any agent or chat
-  search <words ...>   Search recorded decisions, issues, tasks and session notes
+  search <words ...>   Search recorded decisions, issues, tasks and session notes;
+                       a date phrase narrows it (last week, since monday, yesterday)
   why <file[#symbol]>  Show the decisions, tasks and checks behind a piece of code
   share [<id> | --all] Share decisions with your team through .continuum-decisions.json,
                        committed like code (--remove <id> to take one back out)

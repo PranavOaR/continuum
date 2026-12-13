@@ -40,7 +40,7 @@ export async function searchCommand(io: Io, args: readonly string[]): Promise<nu
   try {
     const now = io.now()
     const [tree, { redact }, isIgnored] = await Promise.all([readWorkingTreeWithSymbols(store, workspace.root), repositoryRedactor(workspace.root), loadContinuumIgnore(workspace.root)])
-    const results = searchMemory(store, projectState(store, tree, now), parsed.query, { limit: parsed.limit })
+    const results = searchMemory(store, projectState(store, tree, now), parsed.query, { limit: parsed.limit, now })
     // Shown the way capture stores: masked by today's redaction rules, with nothing .continuumignore lists.
     io.out(redact(renderSearch(shareable(results, { redact, isIgnored }), parsed.query, now)))
     return EXIT_OK
