@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { delimiter, join } from 'node:path'
+import { join } from 'node:path'
 
 /** Where to look for installed agents; injectable so tests need no real installs. */
 export interface DetectEnvironment {
@@ -26,7 +26,8 @@ const SIGNS: Record<string, { commands: readonly string[]; folders: readonly str
 
 function onPath(command: string, env: DetectEnvironment): boolean {
   const extensions = env.platform === 'win32' ? ['', ...(env.pathExt ?? '.COM;.EXE;.BAT;.CMD').split(';').map((ext) => ext.toLowerCase())] : ['']
-  const pathDelimiter = env.platform === 'win32' ? ';' : delimiter
+  // The described machine's separator, not the host's: a test may describe Linux while running on Windows.
+  const pathDelimiter = env.platform === 'win32' ? ';' : ':'
   return env.path
     .split(pathDelimiter)
     .filter(Boolean)
