@@ -18,7 +18,7 @@ const WEB = join(import.meta.dirname, '../apps/web')
 const FORBIDDEN = ['Developer Portfolio', 'Analytics Platform', 'Docs Site', 'Demo workspace', 'mock data', 'Mock data', 'sample data', 'Interactive demo', 'Explore the demo']
 /** Links the website must not show: it does not point to the source repository. */
 const FORBIDDEN_LINK = /github\.com/
-const REQUIRED_FILES = ['index.html', 'demo/continuum-demo.mp4', 'demo/continuum-demo.jpg', 'demo/continuum-demo.vtt', 'demo/stale-test.mp4', 'demo/stale-test.jpg', 'demo/stale-test.vtt', 'og.png', 'apple-touch-icon.png', 'robots.txt', 'sitemap.xml']
+const REQUIRED_FILES = ['index.html', 'demo/continuum-demo.mp4', 'demo/continuum-demo.jpg', 'demo/continuum-demo.vtt', 'demo/stale-test.mp4', 'demo/stale-test.jpg', 'demo/stale-test.vtt', 'og.png', 'apple-touch-icon.png', 'robots.txt', 'sitemap.xml', 'shell.html', 'docs.html', 'privacy.html']
 /** Every page, with the heading and some content it must show; an unknown address must show the 404. */
 const NOT_FOUND = '/no-such-page'
 const PAGES = [
@@ -83,6 +83,12 @@ async function renderErrors(dir) {
     page.on('pageerror', (error) => errors.push(error.message.split('\n')[0]))
     page.on('console', (message) => message.type() === 'error' && errors.push(message.text().split('\n')[0]))
     for (const [path, heading, content] of PAGES) {
+      // Pre-rendered: the HTML itself, before any JavaScript runs, carries the page's heading and its own canonical address.
+      if (path !== NOT_FOUND) {
+        const html = await (await fetch(`http://localhost:${PREVIEW_PORT}${path}`)).text()
+        if (!html.includes(heading.replaceAll("'", '&#x27;')) && !html.includes(heading)) errors.push(`${path} is not pre-rendered: its HTML lacks "${heading}"`)
+        if (!html.includes(`rel="canonical" href="https://continuumgroup.dev${path}"`)) errors.push(`${path} does not name itself as its canonical address`)
+      }
       const response = await page.goto(`http://localhost:${PREVIEW_PORT}${path}`, { waitUntil: 'networkidle' })
       if (response?.status() !== 200) errors.push(`${path} answered ${response?.status()}`)
       const h1 = page.getByRole('heading', { level: 1 })
@@ -175,6 +181,8 @@ function videoFailures(dir) {
 const out = mkdtempSync(join(tmpdir(), 'continuum-website-'))
 try {
   execFileSync('npx', ['vite', 'build', '--outDir', out, '--emptyOutDir'], { cwd: WEB, env: { ...process.env, VITE_CONTINUUM_SITE: 'website' }, stdio: ['ignore', 'ignore', 'inherit'] })
+  // As Vercel's build does (npm run build:site): every public page rendered to HTML.
+  execFileSync('node', [join(WEB, 'scripts/prerender.mjs'), out], { stdio: ['ignore', 'ignore', 'inherit'] })
   const assets = readdirSync(join(out, 'assets')).filter((file) => file.endsWith('.js'))
   const code = assets.map((file) => readFileSync(join(out, 'assets', file), 'utf8')).join('\n') + readFileSync(join(out, 'index.html'), 'utf8')
   const failures = [

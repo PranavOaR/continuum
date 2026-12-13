@@ -2,11 +2,9 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import type { HtmlTagDescriptor, Plugin } from 'vite'
 
-/** The public website's address; share previews need absolute URLs. */
-export const SITE_URL = 'https://continuumgroup.dev'
+import { HOME_DESCRIPTION as DESCRIPTION, HOME_TITLE as TITLE, SITE_URL } from './src/site/siteIdentity.ts'
 
-const TITLE = 'Continuum — Your work continues. Your agents change.'
-const DESCRIPTION = 'Local project memory for AI coding agents. Every Claude Code, Codex, Cursor or Copilot session starts knowing where the last one left off. Nothing leaves your machine.'
+export { SITE_URL }
 
 /**
  * The share image's address, with a fingerprint of its content: WhatsApp, Slack and others cache

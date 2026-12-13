@@ -538,6 +538,12 @@ html {
   animation: cn-reveal 640ms var(--ease-reveal) var(--reveal-delay, 0ms) both;
 }
 
+.reveal-ready [data-reveal][data-revealed="instant"] {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
 @keyframes cn-reveal {
   from { opacity: 0; transform: translateY(var(--reveal-rise, 14px)); }
   to { opacity: 1; transform: none; }
