@@ -4,7 +4,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { briefingPreferences, extractSymbols, hashFiles, InvalidConfigError, isIgnored, isRegularFileInRepo, loadContinuumIgnore, NotAGitRepositoryError, NotInitializedError, openWorkspace, parseSymbolRef, readWorkingTreeWithSymbols, repositoryRedactor, UnreadableIgnoreFileError, type Redactor } from '@continuum/capture'
-import { DEFAULT_CONTEXT_TOKENS, DEFAULT_HANDOFF_CHARS, openSessionId, projectState, rankContext, renderContext, renderHandoff, renderSearch, searchMemory, shareable, taskIdOfSession, type ProjectState } from '@continuum/context'
+import { DEFAULT_CONTEXT_TOKENS, DEFAULT_HANDOFF_CHARS, explain, openSessionId, projectState, rankContext, renderContext, renderHandoff, renderReplay, renderSearch, renderWhy, searchMemory, shareable, taskIdOfSession, taskReplay, type ProjectState } from '@continuum/context'
 import type { ContentHash, IdentityKey, MemoryRecordedEvent } from '@continuum/core'
 import { keys, normalizePath, type ContextStore } from '@continuum/store'
 import { registerTaskTools, TaskToolError } from './taskTools'
@@ -279,6 +279,57 @@ export function createContinuumServer(options: ServerOptions): McpServer {
           })
           const anchored = Object.keys(anchors).length
           return ok(`Recorded ${kind} ${id}${anchored > 0 ? `, anchored to ${anchored} file${anchored === 1 ? '' : 's'}` : ''}. It will appear in future handoffs.`)
+        }),
+      ),
+  )
+
+  server.registerTool(
+    'why',
+    {
+      title: 'Why is this code like this',
+      description:
+        'The records behind a file or one of its top-level symbols: decisions and notes anchored to it (flagged if its code changed since), the tasks during which it was edited, the checks whose latest run covered it, and the agent sessions that edited it. Use it before changing code whose reasons you do not know.',
+      inputSchema: {
+        target: z.string().trim().min(1).max(500).describe('A repository path, or a top-level symbol as path#name (e.g. src/auth.ts#login)'),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ target }) =>
+      guarded(() =>
+        withStore(options.cwd, async (store, root, { redact }) => {
+          const typed = normalizePath(target)
+          // A file whose name contains # (docs/a#b.md) is a file, not a symbol reference.
+          const symbol = (await isRegularFileInRepo(root, typed)) ? null : parseSymbolRef(typed)
+          const path = normalizePath(symbol ? symbol.path : typed)
+          if (path === '' || isAbsolute(path) || path.startsWith('../')) throw new ToolInputError(`${target} is not a path inside this repository.`)
+          if ((await loadContinuumIgnore(root))(path)) return ok(`${path} is listed in .continuumignore, so Continuum shows nothing about it.`)
+          const at = now()
+          const report = explain(store, await currentState(store, root, at), symbol ? { path, symbol: symbol.name } : { path })
+          return ok(redact(renderWhy(report, at)))
+        }),
+      ),
+  )
+
+  server.registerTool(
+    'get_replay',
+    {
+      title: 'Replay a task',
+      description:
+        "One task's whole history across agents and people, oldest first: the sessions that worked on it, every change to its files (its own, another agent's, a person's), the checks that ran against them and their results, its decisions, and the moment each passing check went out of date. Each step carries its evidence label. Use it to understand how a task got to where it is before continuing it.",
+      inputSchema: {
+        task_id: z.string().trim().min(1).max(100).optional().describe('Defaults to the current task'),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ task_id }, extra) =>
+      guarded(() =>
+        withStore(options.cwd, async (store, _root, { redact }) => {
+          const taskId = task_id ?? taskIdOfSession(store, openSessionId(store, sessionOf(extra)), now())
+          if (!taskId) throw new ToolInputError('No current task: pass task_id (get_project_state lists the tasks).')
+          if (!store.graph.has(keys.task(taskId))) throw new ToolInputError(`No task "${taskId}".`)
+          const replay = taskReplay([...store.events()].map((event) => store.selfContained(event)), taskId)
+          // Compacted history lives in a checkpoint, not as events, so the replay starts after it.
+          return ok(redact(renderReplay(store.checkpoint() ? { ...replay, isPartial: true } : replay)))
         }),
       ),
   )
