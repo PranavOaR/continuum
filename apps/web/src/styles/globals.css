@@ -331,84 +331,84 @@ html {
 
 /*
  * Logo mark motion. At rest the mark is static. While the logo (or the link around it) is hovered or
- * keyboard-focused, the thread flows forward into the accent dot, a dot launches from the ring and rides
- * the redrawn thread, and the accent dot pulses as it arrives. Reduced-motion rules above flatten it.
+ * keyboard-focused, a dot glides along the thread from the ring to the accent dot and back, a soft accent
+ * glow travels with it, and the ring and accent dot breathe. Everything uses one easing and loops with no
+ * cuts. Leaving hover fades the moving parts out and pauses them where they are, so nothing snaps back.
+ * Only transform, opacity, stroke-dashoffset and offset-distance animate, so it runs the same on iPhone.
+ * Reduced-motion rules above flatten it.
  */
-.cn-logo-mark circle,
-.cn-logo-mark path {
+.cn-logo-mark {
+  --cn-logo-ease: cubic-bezier(0.45, 0, 0.55, 1);
+  --cn-logo-dur: 1.6s;
+}
+
+.cn-logo-mark circle {
   transform-box: fill-box;
   transform-origin: center;
 }
 
+.cn-logo-glow,
 .cn-logo-rider {
   opacity: 0;
+  transition: opacity 0.4s var(--cn-logo-ease);
+}
+
+/* One short accent dash, centred on the rider: the gap is longer than the path, so only one dash shows. */
+.cn-logo-glow {
+  stroke-dasharray: 0.22 2;
+  stroke-dashoffset: 0.11;
+  animation: cn-logo-glow var(--cn-logo-dur) var(--cn-logo-ease) infinite alternate paused;
+}
+
+.cn-logo-rider {
   offset-path: path('M6 22C6 13 16 11 16 16s10 3 10-6');
   offset-rotate: 0deg;
   offset-distance: 0%;
+  animation: cn-logo-ride var(--cn-logo-dur) var(--cn-logo-ease) infinite alternate paused;
 }
 
-.cn-logo:hover .cn-logo-thread,
-:focus-visible > .cn-logo .cn-logo-thread {
-  stroke-dasharray: 1 1;
-  animation:
-    cn-logo-thread 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite,
-    cn-logo-wave 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+.cn-logo-start,
+.cn-logo-end,
+.cn-logo-handoff {
+  animation: cn-logo-breathe var(--cn-logo-dur) var(--cn-logo-ease) infinite alternate paused;
 }
+/* The ring and the accent dot breathe in turn, each swelling as the rider reaches it. */
+.cn-logo-start {
+  animation-direction: alternate-reverse;
+}
+.cn-logo-handoff {
+  animation-name: cn-logo-handoff;
+}
+
+.cn-logo:hover .cn-logo-glow,
 .cn-logo:hover .cn-logo-rider,
+:focus-visible > .cn-logo .cn-logo-glow,
 :focus-visible > .cn-logo .cn-logo-rider {
-  animation: cn-logo-ride 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  opacity: 1;
 }
-.cn-logo:hover .cn-logo-handoff,
-:focus-visible > .cn-logo .cn-logo-handoff {
-  animation: cn-logo-handoff 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-}
-.cn-logo:hover .cn-logo-start,
-:focus-visible > .cn-logo .cn-logo-start {
-  animation: cn-logo-start 1.8s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
-}
-.cn-logo:hover .cn-logo-end,
-:focus-visible > .cn-logo .cn-logo-end {
-  animation: cn-logo-end 1.8s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+.cn-logo:hover .cn-logo-mark *,
+:focus-visible > .cn-logo .cn-logo-mark * {
+  animation-play-state: running;
 }
 
-/* The line retracts into the accent dot, then redraws from the ring. */
-@keyframes cn-logo-thread {
-  0% { stroke-dashoffset: 0; }
-  34% { stroke-dashoffset: -1; }
-  35% { stroke-dashoffset: 1; }
-  76%, 100% { stroke-dashoffset: 0; }
-}
-
-/* While it retracts, the thread ripples; it is back to its exact shape before it redraws. */
-@keyframes cn-logo-wave {
-  0%, 35%, 100% { d: path('M6 22C6 13 16 11 16 16s10 3 10-6'); }
-  17% { d: path('M6 22C3 10 19 8 16 16s13 6 10-6'); }
-}
-
-/* A dot launches from the ring and rides the tip of the redrawn thread. */
 @keyframes cn-logo-ride {
-  0%, 35% { offset-distance: 0%; opacity: 0; }
-  37% { opacity: 1; }
-  74% { offset-distance: 100%; opacity: 1; }
-  78%, 100% { offset-distance: 100%; opacity: 0; }
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
 }
 
+@keyframes cn-logo-glow {
+  from { stroke-dashoffset: 0.11; }
+  to { stroke-dashoffset: -0.89; }
+}
+
+@keyframes cn-logo-breathe {
+  from { transform: scale(1); }
+  to { transform: scale(1.14); }
+}
+
+/* The middle dot dims softly while the rider is near it, so the two never overlap as two dots. */
 @keyframes cn-logo-handoff {
-  0% { transform: scale(1); opacity: 1; }
-  18%, 52% { transform: scale(0); opacity: 0; }
-  62%, 100% { transform: scale(1); opacity: 1; }
-}
-
-@keyframes cn-logo-start {
-  0%, 33% { transform: scale(1); }
-  38% { transform: scale(0.72); }
-  50%, 100% { transform: scale(1); }
-}
-
-@keyframes cn-logo-end {
-  0%, 22% { transform: scale(1); }
-  32% { transform: scale(1.3); }
-  42%, 72% { transform: scale(1); }
-  82% { transform: scale(1.38); }
-  94%, 100% { transform: scale(1); }
+  0%, 30% { opacity: 1; }
+  50% { opacity: 0.25; }
+  70%, 100% { opacity: 1; }
 }
