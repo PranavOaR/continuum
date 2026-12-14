@@ -53,10 +53,10 @@ export const MOCK_SESSIONS: readonly AgentSession[] = [
     evidenceType: 'observed',
   },
   {
-    id: 's-chatgpt-docs',
+    id: 's-antigravity-docs',
     projectId: 'docs-site',
     taskId: 'task-search-index',
-    agent: 'chatgpt',
+    agent: 'antigravity',
     startedAt: minutesAgo(5 * DAY + 120),
     endedAt: minutesAgo(5 * DAY),
     summary: 'Planned and reviewed the static search index approach.',

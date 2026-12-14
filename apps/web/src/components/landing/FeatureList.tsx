@@ -23,12 +23,12 @@ const FEATURES: readonly Feature[] = [
   },
   {
     title: 'State you can trust.',
-    body: 'Each claim carries its evidence: observed, verified by a recorded check, reported by an agent, or inferred. Tests are never marked passing without a recorded run.',
+    body: 'Each claim carries its evidence: verified by a recorded check, observed from a project change, reported by an agent, or set by you. Tests are never marked passing without a recorded run.',
     Art: EvidenceOrbitsArt,
   },
   {
     title: 'Any agent, one handoff.',
-    body: 'Choose what to include and get a focused context package for Claude Code, Codex, Cursor or ChatGPT. Your context moves with you, not with a provider.',
+    body: 'Claude Code, Codex, Cursor, Copilot in VS Code and Antigravity CLI all start from the same briefing. The Briefings page shows what each agent was told, task replay shows how a task got here, and continuum why explains any file.',
     Art: HandoffTransferArt,
   },
   {

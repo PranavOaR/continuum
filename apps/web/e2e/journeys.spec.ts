@@ -31,6 +31,18 @@ test('the hero shows the measured proof and copies a setup prompt for any agent'
   expect(prompt).toContain('npx getcontinuum doctor')
 })
 
+test('the landing page names only agents that setup connects, and every one of them', async ({ page }) => {
+  // The agents `continuum setup <agent>` supports. A new one is added here and to the page together.
+  const SUPPORTED = ['Claude Code', 'Codex', 'Cursor', 'Copilot', 'Antigravity']
+  const UNSUPPORTED = ['ChatGPT', 'Gemini', 'Windsurf', 'OpenCode', 'Junie']
+  await page.goto('/')
+  const text = await page.locator('main').innerText()
+  for (const name of SUPPORTED) expect(text, `the page should name ${name}`).toContain(name)
+  for (const name of UNSUPPORTED) expect(text, `the page should not name ${name}`).not.toContain(name)
+  // The evidence labels are the four an agent sees in its briefing.
+  expect(text).not.toMatch(/\binferred\b/i)
+})
+
 test('the footer opens Docs and Privacy at their top, and leads back to Get started', async ({ page }) => {
   const footerLink = (name: string) => page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name })
   const atTop = () => page.waitForFunction(() => window.scrollY === 0)

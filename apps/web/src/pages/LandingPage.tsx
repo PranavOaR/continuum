@@ -151,7 +151,7 @@ function ProblemSection() {
     <section id="problem" className="scroll-mt-24 py-24 sm:py-28">
       <div className={CONTAINER}>
         <Eyebrow>The problem</Eyebrow>
-        <SectionTitle lead="Developers move between Claude Code, Codex, Cursor and ChatGPT for usage limits, model strengths, or preference. The repository moves with them. The understanding of the work does not.">
+        <SectionTitle lead="Developers move between Claude Code, Codex, Cursor, Copilot and Antigravity for usage limits, model strengths, or preference. The repository moves with them. The understanding of the work does not.">
           Your code stays. Your context disappears.
         </SectionTitle>
         <ol className="grid gap-4 md:grid-cols-3">
@@ -176,7 +176,7 @@ function GetStarted() {
     <section id="get-started" className="scroll-mt-24 py-24 sm:py-28">
       <div className={CONTAINER}>
         <Eyebrow>Get started</Eyebrow>
-        <SectionTitle lead="Needs Node.js 22.13 or newer and git. Everything runs on your machine.">Install it in a minute.</SectionTitle>
+        <SectionTitle lead="Needs Node.js 22.13 or newer and git. Everything runs on your machine.">Set up in a few minutes.</SectionTitle>
         <ol className="flex flex-col gap-6">
           {GET_STARTED.map((step, index) => (
             <li key={step.title} className="md:sticky" style={{ top: `calc(6.5rem + ${index} * 1.25rem)` }}>
