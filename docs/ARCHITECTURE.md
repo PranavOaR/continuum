@@ -3,8 +3,8 @@
 **Status:** built. This was the design written before building started; it is kept current where the build differs. · **See also:** [`ROADMAP.md`](./ROADMAP.md) (what shipped, what is next), [`BUILD_PLAN.md`](./BUILD_PLAN.md) (the original phases, historical)
 
 **As built, in short:**
-- Agents connect through hooks and a local stdio MCP server: Claude Code (hooks, MCP, or the plugin), Codex (hooks and MCP), GitHub Copilot in VS Code (hooks and MCP) and Cursor (MCP, with `continuum session` and the watcher for capture).
-- The MCP tools are `get_handoff`, `get_project_state`, `get_context`, `record_decision`, `start_task` and `update_task`.
+- Agents connect through hooks and a local stdio MCP server: Claude Code (hooks, MCP, or the plugin), Codex (hooks and MCP), GitHub Copilot in VS Code (hooks and MCP), Antigravity CLI (hooks and MCP) and Cursor (MCP, with `continuum session` and the watcher for capture).
+- The seven MCP tools are `get_handoff`, `get_project_state`, `get_context`, `search_memory`, `record_decision`, `start_task` and `update_task`.
 - Change detection takes clean files' hashes from the git index and hashes only dirty and untracked files; there is no separate Merkle tree.
 - Symbols come from a small, dependency-free scanner of top-level declarations (TypeScript, JavaScript, Python), not tree-sitter. A file it cannot read with confidence falls back to file-level anchors.
 - Everything stored passes through redaction: built-in rules plus the repository's own `redactPatterns`.
@@ -44,11 +44,11 @@ Three mechanisms, packaged together so it is one install. Each is confirmed in a
 
 | Mechanism | Direction | What it does |
 | --- | --- | --- |
-| **MCP server** (`continuum mcp`, stdio) | Claude pulls | `get_handoff`, `get_project_state`, `get_context`, `record_decision`, `start_task`, `update_task`. Claude asks for context when it needs it. |
+| **MCP server** (`continuum mcp`, stdio) | Claude pulls | `get_handoff`, `get_project_state`, `get_context`, `search_memory`, `record_decision`, `start_task`, `update_task`. Claude asks for context when it needs it. |
 | **Hooks** | Continuum listens | Session start/end and file-edit/tool events are posted to `continuum ingest`, so capture is passive. A session-start hook can also inject a short "where we left off" summary. |
 | **Plugin bundle** | Install | Packages the MCP server, hooks and slash commands (e.g. `/handoff`) so setup is a single step. |
 
-Codex and GitHub Copilot in VS Code get hooks and the MCP server; Cursor gets the MCP server, with `continuum session` and the watcher for capture. Git, file watching and the test wrapper work for every agent, even with no integration at all.
+Codex, GitHub Copilot in VS Code and Antigravity CLI get hooks and the MCP server; Cursor gets the MCP server, with `continuum session` and the watcher for capture. Git, file watching and the test wrapper work for every agent, even with no integration at all.
 
 ---
 
@@ -143,7 +143,7 @@ The goal is that any developer can try Continuum in minutes, without an account.
 | **CLI + daemon** | `npx getcontinuum setup claude-code` (or `codex`, `cursor`, `vscode`) inside any git repo | Published to npm as `getcontinuum` (the unscoped `continuum` name is taken). Requires Node 22.13+, where built-in SQLite needs no flag. |
 | **Web dashboard** | Served locally by the daemon at `http://127.0.0.1:<port>` | The `apps/web` build ships inside the npm package; no separate install. |
 | **Claude Code integration** | One plugin install that bundles the MCP server, hooks and `/handoff` | Project-scoped by default; nothing written to global settings without consent. |
-| **Other agents** | `continuum setup codex`, `setup cursor` or `setup vscode` (GitHub Copilot) | Same MCP server; Codex and VS Code also get hooks. |
+| **Other agents** | `continuum setup codex`, `setup cursor`, `setup vscode` (GitHub Copilot) or `setup antigravity` | Same MCP server; Codex, VS Code and Antigravity CLI also get hooks. |
 | **Website** | A landing page with a demo video recorded from real sessions, hosted on Vercel (continuumgroup.dev) | No backend and no sample data; shows the real product before install. |
 
 Release checklist (M6): npm scope and name reserved, `npx` path tested on clean macOS and Linux machines, plugin install tested in a fresh repo, public demo deployed, and an "Uninstall / forget my data" section in the README.

@@ -574,3 +574,129 @@ html {
   backdrop-filter: blur(10px);
   mask-image: linear-gradient(black 0%, rgb(0 0 0 / 0.35) 55%, transparent 100%);
 }
+
+/*
+ * Logo motion. At rest the logo is static. While it (or the link around it) is hovered or keyboard-focused,
+ * a 3.2s loop plays: the thread cracks into seven chips, the chips fly out into a ring and spin once like a
+ * loader, then fly back and fuse into the thread; the accent dot pops with a ripple and the name's letters
+ * roll over. Chips and the solid mark cross-fade at the same pose, so nothing jumps. Only transform, opacity
+ * and filter animate, so it runs the same on iPhone. Reduced-motion rules above flatten it to the resting logo.
+ */
+.cn-logo {
+  --cn-logo-dur: 3.2s;
+  --cn-logo-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --cn-logo-snap: cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+.cn-logo-mark {
+  transform-origin: center;
+}
+.cn-logo-mark circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cn-logo-orbit {
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+}
+.cn-logo-chip {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transform: translate(var(--lx), var(--ly)) rotate(var(--la)) scale(var(--sx), var(--sy));
+}
+.cn-logo-ripple {
+  opacity: 0;
+}
+
+/* Each letter clips a copy of itself one line below, so rolling up one line lands on an identical letter. */
+.cn-logo-char {
+  display: inline-block;
+  overflow: hidden;
+  height: 1.2em;
+  line-height: 1.2em;
+}
+.cn-logo-char > span {
+  display: inline-block;
+  text-shadow: 0 1.2em currentColor;
+}
+
+.cn-logo:hover .cn-logo-mark,
+:focus-visible > .cn-logo .cn-logo-mark {
+  animation: cn-logo-pulse var(--cn-logo-dur) var(--cn-logo-ease) infinite;
+}
+.cn-logo:hover .cn-logo-whole,
+:focus-visible > .cn-logo .cn-logo-whole {
+  animation: cn-logo-whole var(--cn-logo-dur) linear infinite;
+}
+.cn-logo:hover .cn-logo-chip,
+:focus-visible > .cn-logo .cn-logo-chip {
+  animation: cn-logo-chip var(--cn-logo-dur) var(--cn-logo-ease) infinite;
+}
+.cn-logo:hover .cn-logo-orbit,
+:focus-visible > .cn-logo .cn-logo-orbit {
+  animation: cn-logo-orbit var(--cn-logo-dur) var(--cn-logo-ease) infinite;
+}
+.cn-logo:hover .cn-logo-end,
+:focus-visible > .cn-logo .cn-logo-end {
+  animation: cn-logo-end var(--cn-logo-dur) var(--cn-logo-snap) infinite;
+}
+.cn-logo:hover .cn-logo-ripple,
+:focus-visible > .cn-logo .cn-logo-ripple {
+  animation: cn-logo-ripple var(--cn-logo-dur) cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+.cn-logo:hover .cn-logo-char > span,
+:focus-visible > .cn-logo .cn-logo-char > span {
+  animation: cn-logo-roll var(--cn-logo-dur) var(--cn-logo-ease) infinite;
+  animation-delay: calc(var(--i) * 40ms);
+}
+
+/* The solid mark hands over to the chips, and takes back over as they fuse. */
+@keyframes cn-logo-whole {
+  0% { opacity: 1; }
+  9%, 87% { opacity: 0; }
+  95%, 100% { opacity: 1; }
+}
+
+/* Thread pose, then out to the ring slot, a beat there while the ring spins, then back into the thread. */
+@keyframes cn-logo-chip {
+  0% { opacity: 0; transform: translate(var(--lx), var(--ly)) rotate(var(--la)) scale(var(--sx), var(--sy)); }
+  8%, 12% { opacity: 1; transform: translate(var(--lx), var(--ly)) rotate(var(--la)) scale(var(--sx), var(--sy)); }
+  32%, 66% { opacity: 1; transform: translate(var(--ox), var(--oy)) rotate(0deg) scale(1); }
+  86% { opacity: 1; transform: translate(var(--lx), var(--ly)) rotate(var(--la)) scale(var(--sx), var(--sy)); }
+  95%, 100% { opacity: 0; transform: translate(var(--lx), var(--ly)) rotate(var(--la)) scale(var(--sx), var(--sy)); }
+}
+
+/* One full turn while the chips hold their slots; 360deg equals 0deg, so the flights in and out line up. */
+@keyframes cn-logo-orbit {
+  0%, 30% { transform: rotate(0deg); }
+  68%, 100% { transform: rotate(360deg); }
+}
+
+@keyframes cn-logo-pulse {
+  0% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
+  12% { transform: scale(0.94); }
+  48% { transform: scale(1.06); filter: drop-shadow(0 0 2px color-mix(in srgb, var(--accent) 55%, transparent)); }
+  86% { transform: scale(0.94); }
+  94% { transform: scale(1.08); filter: drop-shadow(0 0 0 transparent); }
+  100% { transform: scale(1); }
+}
+
+@keyframes cn-logo-end {
+  0%, 88% { transform: scale(1); }
+  93% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+@keyframes cn-logo-ripple {
+  0%, 88% { transform: scale(0.8); opacity: 0; }
+  91% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+
+/* Each letter rolls up onto its identical copy as the mark fuses; the reset at the loop's start is invisible. */
+@keyframes cn-logo-roll {
+  0%, 82% { transform: translateY(0); filter: blur(0); }
+  88% { filter: blur(1.2px); }
+  96%, 100% { transform: translateY(-1.2em); filter: blur(0); }
+}

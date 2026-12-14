@@ -40,7 +40,7 @@ export function siteHead(): Plugin {
       meta('property', 'og:image:type', 'image/png'),
       meta('property', 'og:image:width', '1200'),
       meta('property', 'og:image:height', '630'),
-      meta('property', 'og:image:alt', 'Continuum: your work continues, your agents change. Works with Claude Code, Codex and Cursor.'),
+      meta('property', 'og:image:alt', 'Continuum: your work continues, your agents change. Works with Claude Code, Codex, Cursor, Copilot in VS Code and Antigravity CLI.'),
       meta('name', 'twitter:card', 'summary_large_image'),
       meta('name', 'twitter:title', TITLE),
       meta('name', 'twitter:description', DESCRIPTION),
