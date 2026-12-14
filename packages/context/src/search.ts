@@ -1,8 +1,9 @@
 import { evidenceTag, type EvidenceType, type MemoryKind } from '@continuum/core'
-import { anchoredPath, keys, searchGraph, type ContextStore, type SearchOptions } from '@continuum/store'
+import { anchoredPath, DEFAULT_SEARCH_LIMIT, keys, searchGraph, type ContextStore, type SearchOptions } from '@continuum/store'
+import { extractDateRange, inRange } from './datePhrase'
 import { agentName } from './handoff'
-import type { DecisionSummary, ProjectState } from './projectState'
-import { isYourTask } from './tasks'
+import type { DecisionSummary, ProjectState, SessionSummary } from './projectState'
+import { isYourTask, type TaskSummary } from './tasks'
 import { agoFromIso } from './time'
 
 export interface MemorySearchResult {
@@ -39,17 +40,54 @@ function memoryResult(store: ContextStore, decision: DecisionSummary): Omit<Memo
   return { kind: decision.kind, id: decision.id, title: decision.title, body: decision.body, evidence: decision.evidence, recordedAt: decision.recordedAt, task: typeof task === 'string' ? task : null, anchors, changed, resolved: decision.review === 'resolved', status: null }
 }
 
+type ResultFields = Omit<MemorySearchResult, 'matched' | 'score'>
+
+function taskResult(task: TaskSummary): ResultFields {
+  const body = [task.objective, task.nextAction ? `Next: ${task.nextAction}` : null, task.remainingSteps.length > 0 ? `Remaining: ${task.remainingSteps.join('; ')}` : null].filter(Boolean).join(' ')
+  return { kind: 'task', id: task.id, title: task.title, body, evidence: isYourTask(task) ? 'user-reported' : 'agent-reported', recordedAt: task.updatedAt, task: null, anchors: [], changed: [], resolved: false, status: task.status }
+}
+
+function sessionResult(session: SessionSummary & { note: string }): ResultFields {
+  return { kind: 'session', id: session.id, title: `${agentName(session.agent)} session`, body: session.note, evidence: 'agent-reported', recordedAt: session.lastActivityAt, task: null, anchors: [], changed: [], resolved: false, status: null }
+}
+
+const hasNote = (session: SessionSummary): session is SessionSummary & { note: string } => Boolean(session.note)
+
+/** With a date phrase, the word search looks at this many best matches before keeping those in the range. */
+const DATED_CANDIDATES = 500
+
+export interface MemorySearchOptions extends SearchOptions {
+  /** The time "yesterday" or "last week" in the query is read against. */
+  now?: Date
+}
+
 /**
  * Searches everything people and agents wrote down here (decisions, known
  * issues, attempts, tasks and session notes) for the words of `query`, best
  * match first. Unlike a briefing, it also finds records you resolved, and says so.
+ * A date phrase in the query ("last week", "since Monday", "yesterday") keeps only
+ * records from then; a query that is only a date phrase lists them newest first.
  */
-export function searchMemory(store: ContextStore, state: ProjectState, query: string, options: SearchOptions = {}): MemorySearchResult[] {
+export function searchMemory(store: ContextStore, state: ProjectState, query: string, options: MemorySearchOptions = {}): MemorySearchResult[] {
+  const { now = new Date(), ...searchOptions } = options
+  const limit = searchOptions.limit ?? DEFAULT_SEARCH_LIMIT
+  const { words, range } = extractDateRange(query, now)
   const decisions = new Map([...state.decisions, ...state.resolvedDecisions].map((decision) => [decision.id, decision]))
   const tasks = new Map(state.tasks.map((task) => [task.id, task]))
   const sessions = new Map(state.sessions.map((session) => [session.id, session]))
+
+  if (range && words === '') {
+    const dated: ResultFields[] = [...[...decisions.values()].map((decision) => memoryResult(store, decision)), ...[...tasks.values()].map(taskResult), ...[...sessions.values()].filter(hasNote).map(sessionResult)]
+    return dated
+      .filter((result) => inRange(range, result.recordedAt))
+      .sort((a, b) => (b.recordedAt ?? '').localeCompare(a.recordedAt ?? ''))
+      .slice(0, limit)
+      .map((result) => ({ ...result, matched: [], score: 0 }))
+  }
+
   const id = (key: string) => key.slice(key.indexOf(':') + 1)
-  return searchGraph(store.graph, query, options).flatMap((hit): MemorySearchResult[] => {
+  const hits = searchGraph(store.graph, words, range ? { ...searchOptions, limit: DATED_CANDIDATES } : searchOptions)
+  const results = hits.flatMap((hit): MemorySearchResult[] => {
     const found = { matched: hit.matched, score: hit.score }
     if (hit.kind === 'memory') {
       const decision = decisions.get(id(hit.key))
@@ -57,14 +95,12 @@ export function searchMemory(store: ContextStore, state: ProjectState, query: st
     }
     if (hit.kind === 'task') {
       const task = tasks.get(id(hit.key))
-      if (!task) return []
-      const body = [task.objective, task.nextAction ? `Next: ${task.nextAction}` : null, task.remainingSteps.length > 0 ? `Remaining: ${task.remainingSteps.join('; ')}` : null].filter(Boolean).join(' ')
-      return [{ kind: 'task', id: task.id, title: task.title, body, evidence: isYourTask(task) ? 'user-reported' : 'agent-reported', recordedAt: task.updatedAt, task: null, anchors: [], changed: [], resolved: false, status: task.status, ...found }]
+      return task ? [{ ...taskResult(task), ...found }] : []
     }
     const session = sessions.get(id(hit.key))
-    if (!session?.note) return []
-    return [{ kind: 'session', id: session.id, title: `${agentName(session.agent)} session`, body: session.note, evidence: 'agent-reported', recordedAt: session.lastActivityAt, task: null, anchors: [], changed: [], resolved: false, status: null, ...found }]
+    return session && hasNote(session) ? [{ ...sessionResult(session), ...found }] : []
   })
+  return range ? results.filter((result) => inRange(range, result.recordedAt)).slice(0, limit) : results
 }
 
 /**

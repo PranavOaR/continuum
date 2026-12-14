@@ -54,6 +54,16 @@ describe('continuum search', () => {
     expect(result.out).not.toContain('ACME-123456')
   })
 
+  it('keeps only records from a date phrase, and lists them all for a date phrase alone', async () => {
+    const repo = await repoWithMemory()
+    // Recorded an hour before NOW. Rolling windows, so the test holds in every time zone.
+    expect((await cli(repo.root, ['search', 'retries', 'last', '3', 'days'])).out).toContain('1 record matches "retries last 3 days"')
+    expect((await cli(repo.root, ['search', 'retries', 'since', '2026-10-20'])).out).toContain('Nothing recorded matches')
+    const dated = await cli(repo.root, ['search', 'last', '3', 'days'])
+    expect(dated.out).toContain('Retries are safe')
+    expect(dated.out).toContain('Invoice export')
+  })
+
   it('refuses a search with no words or a bad option', async () => {
     const repo = await repoWithMemory()
     expect((await cli(repo.root, ['search'])).code).toBe(EXIT_USAGE)
