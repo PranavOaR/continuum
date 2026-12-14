@@ -18,7 +18,7 @@ const WEB = join(import.meta.dirname, '../apps/web')
 const FORBIDDEN = ['Developer Portfolio', 'Analytics Platform', 'Docs Site', 'Demo workspace', 'mock data', 'Mock data', 'sample data', 'Interactive demo', 'Explore the demo']
 /** Links the website must not show: it does not point to the source repository. */
 const FORBIDDEN_LINK = /github\.com/
-const REQUIRED_FILES = ['index.html', 'demo/continuum-demo.mp4', 'demo/continuum-demo.jpg', 'demo/continuum-demo.vtt', 'demo/stale-test.mp4', 'demo/stale-test.jpg', 'demo/stale-test.vtt', 'og.png', 'apple-touch-icon.png', 'robots.txt', 'sitemap.xml', 'shell.html', 'docs.html', 'privacy.html']
+const REQUIRED_FILES = ['index.html', 'demo/continuum-demo.mp4', 'demo/continuum-demo.jpg', 'demo/continuum-demo.vtt', 'demo/stale-test.mp4', 'demo/stale-test.jpg', 'demo/stale-test.vtt', 'og.png', 'apple-touch-icon.png', 'robots.txt', 'sitemap.xml', 'shell.html', 'docs.html', 'privacy.html', 'llms.txt', 'llms-full.txt', 'docs/getting-started.md']
 /** Every page, with the heading and some content it must show; an unknown address must show the 404. */
 const NOT_FOUND = '/no-such-page'
 const PAGES = [

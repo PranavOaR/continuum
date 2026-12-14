@@ -15,6 +15,20 @@ function shareImage(): string {
   return `${SITE_URL}/og.png?v=${digest}`
 }
 
+/** What search engines read about the product itself (schema.org SoftwareApplication). */
+const STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Continuum',
+  description: DESCRIPTION,
+  url: `${SITE_URL}/`,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Windows, macOS, Linux',
+  softwareRequirements: 'Node.js 22.13 or newer, git',
+  installUrl: `${SITE_URL}/docs`,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+}
+
 const meta = (attribute: 'name' | 'property', key: string, content: string): HtmlTagDescriptor => ({ tag: 'meta', attrs: { [attribute]: key, content }, injectTo: 'head' })
 
 /**
@@ -45,6 +59,8 @@ export function siteHead(): Plugin {
       meta('name', 'twitter:title', TITLE),
       meta('name', 'twitter:description', DESCRIPTION),
       meta('name', 'twitter:image', image),
+      // A data block, not a script: the Content-Security-Policy's script-src does not apply to it.
+      { tag: 'script', attrs: { type: 'application/ld+json' }, children: JSON.stringify(STRUCTURED_DATA), injectTo: 'head' },
       ]
     },
   }

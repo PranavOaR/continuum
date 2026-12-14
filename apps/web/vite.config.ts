@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
+import { siteFiles } from './siteFiles.ts'
 import { siteHead } from './siteHead.ts'
 import { thirdPartyPackages } from './thirdPartyPackages.ts'
 
@@ -19,7 +20,7 @@ const entry = isWebsite ? './src/site/mountSite.tsx' : './src/app/mountApp.tsx'
 // https://vite.dev/config/
 export default defineConfig({
   // The dashboard ships in the npm package, which carries the licenses of what it bundles.
-  plugins: [react(), tailwindcss(), ...(isWebsite ? [siteHead()] : [thirdPartyPackages()])],
+  plugins: [react(), tailwindcss(), ...(isWebsite ? [siteHead(), siteFiles()] : [thirdPartyPackages()])],
   publicDir: isWebsite ? 'site-public' : 'public',
   resolve: { alias: { '@entry': fileURLToPath(new URL(entry, import.meta.url)) } },
   server: api
