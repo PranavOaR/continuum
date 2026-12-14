@@ -1,8 +1,9 @@
 import { loadContinuumIgnore, openWorkspace, readWorkingTreeWithSymbols, repositoryRedactor } from '@continuum/capture'
 import { projectState, renderSearch, searchMemory, shareable } from '@continuum/context'
 import { EXIT_OK, EXIT_USAGE, type Io } from '../io'
+import { printJson, redactDeep, takeJsonFlag } from '../json'
 
-export const SEARCH_USAGE = 'Usage: continuum search [--limit <n>] <words ...>'
+export const SEARCH_USAGE = 'Usage: continuum search [--limit <n>] [--json] <words ...>'
 const DEFAULT_LIMIT = 10
 const MAX_LIMIT = 50
 
@@ -30,7 +31,8 @@ function parseSearchArgs(args: readonly string[]): SearchArgs | { error: string 
 
 /** Searches recorded decisions, issues, attempts, tasks and session notes for some words. */
 export async function searchCommand(io: Io, args: readonly string[]): Promise<number> {
-  const parsed = parseSearchArgs(args)
+  const flag = takeJsonFlag(args)
+  const parsed = 'error' in flag ? flag : parseSearchArgs(flag.rest)
   if ('error' in parsed) {
     io.err(`continuum: ${parsed.error}`)
     io.err(SEARCH_USAGE)
@@ -42,7 +44,9 @@ export async function searchCommand(io: Io, args: readonly string[]): Promise<nu
     const [tree, { redact }, isIgnored] = await Promise.all([readWorkingTreeWithSymbols(store, workspace.root), repositoryRedactor(workspace.root), loadContinuumIgnore(workspace.root)])
     const results = searchMemory(store, projectState(store, tree, now), parsed.query, { limit: parsed.limit })
     // Shown the way capture stores: masked by today's redaction rules, with nothing .continuumignore lists.
-    io.out(redact(renderSearch(shareable(results, { redact, isIgnored }), parsed.query, now)))
+    const shown = shareable(results, { redact, isIgnored })
+    if ('isJson' in flag && flag.isJson) printJson(io, { query: redact(parsed.query), results: redactDeep(shown, redact) })
+    else io.out(redact(renderSearch(shown, parsed.query, now)))
     return EXIT_OK
   } finally {
     store.close()

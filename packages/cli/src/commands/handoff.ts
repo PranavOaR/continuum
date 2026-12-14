@@ -1,8 +1,9 @@
 import { briefingPreferences, openWorkspace, readWorkingTreeWithSymbols, repositoryRedactor } from '@continuum/capture'
 import { DEFAULT_HANDOFF_CHARS, projectState, renderHandoff } from '@continuum/context'
 import { EXIT_OK, EXIT_USAGE, type Io } from '../io'
+import { printJson, takeJsonFlag } from '../json'
 
-export const HANDOFF_USAGE = 'Usage: continuum handoff [--max-chars <n>]'
+export const HANDOFF_USAGE = 'Usage: continuum handoff [--max-chars <n>] [--json]'
 const MIN_CHARS = 500
 
 function parseMaxChars(args: readonly string[]): number | { error: string } {
@@ -16,7 +17,8 @@ function parseMaxChars(args: readonly string[]): number | { error: string } {
 
 /** Prints the same briefing agents get, for pasting into any tool. */
 export async function handoffCommand(io: Io, args: readonly string[]): Promise<number> {
-  const maxChars = parseMaxChars(args)
+  const flag = takeJsonFlag(args)
+  const maxChars = 'error' in flag ? flag : parseMaxChars(flag.rest)
   if (typeof maxChars !== 'number') {
     io.err(`continuum: ${maxChars.error}`)
     io.err(HANDOFF_USAGE)
@@ -26,7 +28,9 @@ export async function handoffCommand(io: Io, args: readonly string[]): Promise<n
   try {
     const now = io.now()
     const preferences = await briefingPreferences(io.configDir, (await repositoryRedactor(workspace.root)).redact)
-    io.out(renderHandoff(projectState(store, await readWorkingTreeWithSymbols(store, workspace.root), now), { now, maxChars, preferences }))
+    const briefing = renderHandoff(projectState(store, await readWorkingTreeWithSymbols(store, workspace.root), now), { now, maxChars, preferences })
+    if ('isJson' in flag && flag.isJson) printJson(io, { briefing, chars: briefing.length })
+    else io.out(briefing)
     return EXIT_OK
   } finally {
     store.close()
