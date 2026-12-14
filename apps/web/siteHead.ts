@@ -2,11 +2,9 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import type { HtmlTagDescriptor, Plugin } from 'vite'
 
-/** The public website's address; share previews need absolute URLs. */
-export const SITE_URL = 'https://continuumgroup.dev'
+import { HOME_DESCRIPTION as DESCRIPTION, HOME_TITLE as TITLE, SITE_URL } from './src/site/siteIdentity.ts'
 
-const TITLE = 'Continuum — Your work continues. Your agents change.'
-const DESCRIPTION = 'Local project memory for AI coding agents. Every Claude Code, Codex, Cursor or Copilot session starts knowing where the last one left off. Nothing leaves your machine.'
+export { SITE_URL }
 
 /**
  * The share image's address, with a fingerprint of its content: WhatsApp, Slack and others cache
@@ -15,6 +13,20 @@ const DESCRIPTION = 'Local project memory for AI coding agents. Every Claude Cod
 function shareImage(): string {
   const digest = createHash('sha256').update(readFileSync(new URL('./site-public/og.png', import.meta.url))).digest('hex').slice(0, 10)
   return `${SITE_URL}/og.png?v=${digest}`
+}
+
+/** What search engines read about the product itself (schema.org SoftwareApplication). */
+const STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Continuum',
+  description: DESCRIPTION,
+  url: `${SITE_URL}/`,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Windows, macOS, Linux',
+  softwareRequirements: 'Node.js 22.13 or newer, git',
+  installUrl: `${SITE_URL}/docs`,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 }
 
 const meta = (attribute: 'name' | 'property', key: string, content: string): HtmlTagDescriptor => ({ tag: 'meta', attrs: { [attribute]: key, content }, injectTo: 'head' })
@@ -42,11 +54,13 @@ export function siteHead(): Plugin {
       meta('property', 'og:image:type', 'image/png'),
       meta('property', 'og:image:width', '1200'),
       meta('property', 'og:image:height', '630'),
-      meta('property', 'og:image:alt', 'Continuum: your work continues, your agents change. Works with Claude Code, Codex and Cursor.'),
+      meta('property', 'og:image:alt', 'Continuum: your work continues, your agents change. Works with Claude Code, Codex, Cursor, Copilot in VS Code and Antigravity CLI.'),
       meta('name', 'twitter:card', 'summary_large_image'),
       meta('name', 'twitter:title', TITLE),
       meta('name', 'twitter:description', DESCRIPTION),
       meta('name', 'twitter:image', image),
+      // A data block, not a script: the Content-Security-Policy's script-src does not apply to it.
+      { tag: 'script', attrs: { type: 'application/ld+json' }, children: JSON.stringify(STRUCTURED_DATA), injectTo: 'head' },
       ]
     },
   }

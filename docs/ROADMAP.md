@@ -46,6 +46,13 @@ Status, 11 November 2026, with the 0.8.0 release. Continuum is published on npm 
 
 **Continuum Cloud** (decided 6 December 2026): an opt-in hosted console with GitHub sign-in, connectors, memory graph v2, spaces, profiles, Ask and hosted MCP. Phases and pull requests are in [`CLOUD_PLAN.md`](./CLOUD_PLAN.md); it takes priority over the items below.
 
+Order of work, from the gap audit of 13 December 2026:
+
+1. **Website and docs.** Pre-rendered pages with their own titles, copy that matches the product, proof above the fold, and Pricing, Changelog, Security and Compare pages.
+2. **A new user's first hour.** `setup` with no agent name, a history backfill so the first briefing isn't empty, `--json` on read commands, and `get_replay` and `why` as MCP tools.
+3. **Continuum Cloud phases 0 and 1** ([`CLOUD_PLAN.md`](./CLOUD_PLAN.md)).
+4. **The items below**, in the order users report.
+
 The plan from the November strategy review against Supermemory: keep the ground nobody else holds, evidence about code, and add what makes hosted memory feel good, without a cloud. Each item is one pull request, tests first; sizes are rough (S up to a day, M two to three days, L about a week). User reports reorder everything.
 
 ### Teams without a cloud (0.9.0)
@@ -67,8 +74,8 @@ Order follows what users report.
 
 ### Only once users ask
 
-- **Teams**, after at least five separate requests: decisions shared through an opt-in file in the repository, reviewed in pull requests, with everything else staying local.
-- **Semantic search over memory**: full-text search has shipped, and local embeddings would add size and setup to every install.
+Teams and search by meaning moved out of this list: teams are part of Continuum Cloud, and search by meaning is item 19 above, off by default.
+
 - **The dashboard's own search over memory records**: it covers tasks, files and activity; agents and the terminal already search memory.
 
 ### Not planned
