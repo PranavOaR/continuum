@@ -10,6 +10,7 @@
     "dev": "npm run dev -w @continuum/web",
     "continuum": "tsx packages/cli/src/bin.ts",
     "build": "npm run build -w @continuum/web",
+    "build:site": "VITE_CONTINUUM_SITE=website npm run build && node apps/web/scripts/prerender.mjs apps/web/dist",
     "lint": "oxlint apps packages",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",

@@ -22,7 +22,16 @@ export function useReveal(): void {
       },
       { rootMargin: '0px 0px -8% 0px' },
     )
-    document.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element))
+    // On a pre-rendered page the visitor already saw what is on screen before the app rendered: show it
+    // as it is instead of hiding it and fading it back in.
+    const isPrerendered = document.getElementById('root')?.dataset.prerendered !== undefined
+    document.querySelectorAll('[data-reveal]').forEach((element) => {
+      if (isPrerendered && element.getBoundingClientRect().top < window.innerHeight) {
+        element.setAttribute('data-revealed', 'instant')
+        return
+      }
+      observer.observe(element)
+    })
     root.classList.add(READY_CLASS)
     return () => {
       observer.disconnect()
