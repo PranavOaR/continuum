@@ -6,6 +6,7 @@ Run any command with `npx getcontinuum <command>`, from inside the repository. `
 
 | Command | What it does |
 |---|---|
+| `setup` | With no agent named, finds every supported agent installed on this machine (by its command on your PATH, or its settings folder) and connects each one to this repository, saying which it found. |
 | `setup claude-code` | Connects Claude Code to this repository. `setup codex`, `setup cursor`, `setup vscode` (GitHub Copilot in VS Code) and `setup antigravity` (Antigravity CLI) connect those agents. `--remove` undoes it. |
 | `init` | Sets up Continuum in this git repository and records its files, without connecting an agent. |
 | `doctor` | Checks the install and this repository's setup, including hooks that never arrive or fail, and says how to fix each problem. `doctor --report` prints the same checks as a Markdown report to attach to an issue: versions, settings and counts, with your paths shortened and secrets masked, and none of your code, prompts, tasks or decisions. `doctor --report --open` opens a new issue in your browser with that report filled in; nothing is submitted until you press the button there. |

@@ -1,8 +1,11 @@
+import type { DetectEnvironment } from './detectAgents'
 import type { Writable } from 'node:stream'
 
 /** Everything a command touches in the outside world, injected so commands are testable in-process. */
 export interface Io {
   cwd: string
+  /** Where `setup` with no agent looks for installed agents; the real machine when absent. Tests pass a fake one. */
+  machine?: DetectEnvironment
   out: (line: string) => void
   err: (line: string) => void
   now: () => Date

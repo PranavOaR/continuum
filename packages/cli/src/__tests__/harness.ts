@@ -34,6 +34,8 @@ export async function cli(cwd: string, argv: string[], extra: Partial<Io> = {}) 
     out: (line) => out.push(line),
     err: (line) => err.push(line),
     now: () => NOW,
+    // No agent is installed on the test's machine unless a test says so: setup must never find the real ones.
+    machine: { path: '', home: '/nonexistent-home', platform: 'linux', exists: () => false },
     stdout: sink(raw),
     stderr: sink(raw),
     signal: new AbortController().signal,

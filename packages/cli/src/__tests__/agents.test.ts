@@ -111,9 +111,31 @@ describe('continuum setup claude-code', () => {
 
   it('validates its arguments', async () => {
     const repo = sandbox()
-    expect(await cli(repo.root, ['setup'])).toMatchObject({ code: EXIT_USAGE, err: expect.stringContaining('missing setup target') })
+    expect(await cli(repo.root, ['setup'])).toMatchObject({ code: EXIT_USAGE, err: expect.stringContaining('no supported agent found on this machine') })
     expect((await cli(repo.root, ['setup', 'windsurf'])).err).toContain('unsupported setup target')
     expect((await cli(repo.root, ['setup', 'claude-code', '--force'])).code).toBe(EXIT_USAGE)
+  })
+})
+
+describe('continuum setup with no agent', () => {
+  const machineWith = (paths: string[]) => ({ path: '/usr/local/bin', home: '/home/dev', platform: 'linux' as const, exists: (path: string) => paths.includes(path.replaceAll('\\', '/')) })
+
+  it('connects every agent installed on this machine, and says which', async () => {
+    const repo = sandbox()
+    const result = await cli(repo.root, ['setup'], { machine: machineWith(['/usr/local/bin/claude', '/home/dev/.codex']) })
+    expect(result.code).toBe(EXIT_OK)
+    expect(result.out).toContain('Found Claude Code, Codex on this machine. Connecting each to this repository.')
+    expect(result.out).toContain('Connected Claude Code to Continuum')
+    expect(result.out).toContain('Connected Codex to Continuum')
+    expect(result.out).not.toContain('Connected Cursor')
+    // One closing guide and one last line, however many agents were connected.
+    expect(result.out.match(/See what Continuum records:/g)).toHaveLength(1)
+  })
+
+  it('finds an agent by its command alone, as Antigravity CLI is found', async () => {
+    const repo = sandbox()
+    const result = await cli(repo.root, ['setup'], { machine: machineWith(['/usr/local/bin/agy']) })
+    expect(result.out).toContain('Found Antigravity CLI on this machine. Connecting it to this repository.')
   })
 })
 
