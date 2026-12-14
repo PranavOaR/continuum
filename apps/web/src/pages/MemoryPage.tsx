@@ -24,7 +24,16 @@ function defaultView(): View {
   return window.matchMedia('(max-width: 767px)').matches ? 'list' : 'graph'
 }
 
-function NodeList({ nodes, selectedId, onSelect }: { nodes: GraphNode[]; selectedId: string | null; onSelect: (id: string) => void }) {
+function NodeList({ nodes, isEmpty, selectedId, onSelect }: { nodes: GraphNode[]; isEmpty: boolean; selectedId: string | null; onSelect: (id: string) => void }) {
+  if (isEmpty)
+    return (
+      <EmptyState
+        icon={<Brain />}
+        title="No memory yet"
+        description="Agents record decisions, known issues and failed attempts as they work. To have Claude Code record its decisions before it finishes a session:"
+        command="npx getcontinuum config reflection on"
+      />
+    )
   if (nodes.length === 0) return <EmptyState icon={<Brain />} title="No records match" description="Try another filter or search term." />
   return (
     <ul className="divide-y divide-line">
@@ -183,7 +192,7 @@ export function MemoryPage() {
               </p>
             </>
           )}
-          {graph.data && view === 'list' && <NodeList nodes={matching} selectedId={selectedId} onSelect={select} />}
+          {graph.data && view === 'list' && <NodeList nodes={matching} isEmpty={graph.data.nodes.length === 0} selectedId={selectedId} onSelect={select} />}
         </section>
 
         <aside className="rounded-lg border border-line bg-surface p-4 lg:col-span-2 2xl:col-span-1" aria-label="Record details">
