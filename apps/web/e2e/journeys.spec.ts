@@ -17,6 +17,20 @@ test('landing page keeps its design, shows the demo video and the install guide,
   await expect(page.getByText(/mock data|sample data|prototype|explore the demo/i)).toHaveCount(0)
 })
 
+test('the hero shows the measured proof and copies a setup prompt for any agent', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/')
+  const hero = page.locator('#product')
+  const proof = hero.getByRole('list', { name: 'Measured' })
+  await expect(proof).toContainText('23/23')
+  await expect(proof.getByRole('link', { name: /handoff questions answered/ })).toHaveAttribute('href', '/docs/benchmark')
+  await hero.getByRole('button', { name: 'Or copy a setup prompt for your agent' }).click()
+  await expect(hero.getByText('Copied: paste it into your agent')).toBeVisible()
+  const prompt = await page.evaluate(() => navigator.clipboard.readText())
+  expect(prompt).toContain('npx getcontinuum setup <agent>')
+  expect(prompt).toContain('npx getcontinuum doctor')
+})
+
 test('the landing page names only agents that setup connects, and every one of them', async ({ page }) => {
   // The agents `continuum setup <agent>` supports. A new one is added here and to the page together.
   const SUPPORTED = ['Claude Code', 'Codex', 'Cursor', 'Copilot', 'Antigravity']

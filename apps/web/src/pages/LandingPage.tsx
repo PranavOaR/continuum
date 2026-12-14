@@ -14,6 +14,8 @@ import { cn } from '../utils/cn'
 import { AgentPicker } from '../components/site/AgentPicker'
 import { DemoVideo } from '../components/site/DemoVideo'
 import { InstallCommand } from '../components/site/InstallCommand'
+import { ProofStrip } from '../components/site/ProofStrip'
+import { SetupPromptButton } from '../components/site/SetupPromptButton'
 import { GET_STARTED, STALE_TEST_VIDEO } from '../components/site/siteContent'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useScrollToTop } from '../hooks/useScrollToTop'
@@ -76,7 +78,42 @@ function Hero() {
           <p className="text-[15px] font-medium tracking-[-0.01em] text-fg">Connect your agent in one command</p>
           <p className="mt-1 mb-5 text-[13.5px] text-muted">Designed for the agents you already use. Pick yours.</p>
           <AgentPicker />
+          <div className="mt-4 border-t border-line pt-4">
+            <SetupPromptButton />
+          </div>
         </div>
+
+        <div data-reveal style={revealDelay(440)} className="lg:col-span-2">
+          <ProofStrip />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+const NOT_LIST = [
+  { title: 'Not a search over your code', body: 'Agents already read the repository. Continuum holds what the code can’t tell them: decisions, attempts, and which checks still hold.' },
+  { title: 'Not a cloud', body: 'It runs on your machine, with no account and no telemetry. Your code and records never leave it.' },
+  { title: 'Not a chat memory', body: 'It records evidence about the work, labelled verified, observed, agent-reported or set by you, not a summary of what was said.' },
+]
+
+/** Answers the comparison question before it is asked. */
+function NotSection() {
+  return (
+    <section id="what-it-is-not" className="scroll-mt-24 py-24 sm:py-28">
+      <div className={CONTAINER}>
+        <Eyebrow>What Continuum is not</Eyebrow>
+        <SectionTitle lead="Plenty of tools give agents memory. Continuum does one job: it tells the next agent where the work stands, and how sure it can be.">
+          Built for one job.
+        </SectionTitle>
+        <ul className="grid gap-4 md:grid-cols-3">
+          {NOT_LIST.map((item, index) => (
+            <li key={item.title} data-reveal style={revealDelay(index * 80)} className="site-tile p-7 sm:p-8">
+              <h3 className="text-[21px] leading-[1.25] font-medium tracking-[-0.02em] text-balance text-fg">{item.title}</h3>
+              <p className="mt-2.5 text-[15px] leading-[1.6] text-pretty text-muted">{item.body}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
@@ -214,6 +251,7 @@ export function LandingPage() {
           </div>
         </section>
 
+        <NotSection />
         <Measured />
         <GetStarted />
         <Faq />
