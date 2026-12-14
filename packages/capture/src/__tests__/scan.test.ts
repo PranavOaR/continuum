@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -66,7 +67,7 @@ describe('scanRepository', () => {
   // When the commit was made, from git: a scan may notice it long after.
   const ISO_TIME = expect.stringMatching(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/)
 
-  it('records the existing HEAD once as a baseline, then each new commit with its files and time', async () => {
+  it('records recent history on the first scan, then each new commit with its files and time', async () => {
     const { repo, store } = setup({ 'a.ts': 'a' })
     repo.commit('initial')
     await scanRepository(store, repo.root)
@@ -78,10 +79,44 @@ describe('scanRepository', () => {
     await scanRepository(store, repo.root)
     const commits = [...store.events()].filter((event) => event.type === 'commit.recorded').map((event) => event.payload)
     expect(commits).toEqual([
-      { hash: expect.any(String), message: 'initial', files: ['a.ts'], committedAt: ISO_TIME, baseline: true },
+      { hash: expect.any(String), message: 'initial', files: ['a.ts'], committedAt: ISO_TIME, baseline: true, history: true },
       { hash: expect.any(String), message: 'add b', files: ['b.ts'], committedAt: ISO_TIME },
       { hash: expect.any(String), message: 'change a', files: ['a.ts'], committedAt: ISO_TIME },
     ])
+  })
+
+  it('reads the last 90 days of history on the first scan, oldest first, dated when each was committed', async () => {
+    const { repo, store } = setup({ 'a.ts': 'a' })
+    const commitAt = (message: string, daysAgo: number) => {
+      const date = new Date(Date.now() - daysAgo * 86_400_000).toISOString()
+      repo.write(`${message}.ts`, message)
+      repo.git('add', '--all')
+      execFileSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '--quiet', '-m', message], { cwd: repo.root, env: { ...process.env, GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: date } })
+    }
+    commitAt('ancient', 200)
+    commitAt('older', 30)
+    commitAt('newer', 2)
+    await scanRepository(store, repo.root)
+    const commits = [...store.events()].filter((event) => event.type === 'commit.recorded')
+    expect(commits.map((event) => event.type === 'commit.recorded' && event.payload.message)).toEqual(['older', 'newer'])
+    // Dated when committed, so the activity feed places them in the past, not at the scan.
+    for (const event of commits) expect(event.type === 'commit.recorded' && event.occurredAt).toBe(event.type === 'commit.recorded' && event.payload.committedAt)
+    // History came before Continuum: a baseline, so the activity feed and "since you left" leave it out.
+    for (const event of commits) expect(event.type === 'commit.recorded' && event.payload).toMatchObject({ baseline: true, history: true })
+    // HEAD is recorded last, so the next scan starts from it and records nothing again.
+    const before = store.eventCount()
+    await scanRepository(store, repo.root)
+    expect([...store.events()].slice(before).some((event) => event.type === 'commit.recorded')).toBe(false)
+  })
+
+  it('records only HEAD, as a baseline, when nothing was committed in the last 90 days', async () => {
+    const { repo, store } = setup({ 'a.ts': 'a' })
+    const date = new Date(Date.now() - 200 * 86_400_000).toISOString()
+    repo.git('add', '--all')
+    execFileSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '--quiet', '-m', 'long ago'], { cwd: repo.root, env: { ...process.env, GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: date } })
+    await scanRepository(store, repo.root)
+    const commits = [...store.events()].filter((event) => event.type === 'commit.recorded').map((event) => event.payload)
+    expect(commits).toEqual([{ hash: expect.any(String), message: 'long ago', files: ['a.ts'], committedAt: ISO_TIME, baseline: true }])
   })
 
   it('masks the repository’s own patterns in commit messages', async () => {

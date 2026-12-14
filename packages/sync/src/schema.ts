@@ -65,7 +65,7 @@ const PAYLOADS = {
     remainingSteps: z.array(z.string()).optional(),
     editedFields: z.array(taskField).optional(),
   }),
-  'commit.recorded': z.object({ hash: id, message: z.string(), files: z.array(z.string()), baseline: z.boolean().optional(), committedAt: z.string().optional() }),
+  'commit.recorded': z.object({ hash: id, message: z.string(), files: z.array(z.string()), baseline: z.boolean().optional(), history: z.boolean().optional(), committedAt: z.string().optional() }),
   'data.forgotten': z.object({ scope: z.enum(['path', 'session', 'before']), removedEvents: count, changedEvents: count }),
 } satisfies { [T in ContinuumEventType]: z.ZodType<PayloadOf<T>> }
 

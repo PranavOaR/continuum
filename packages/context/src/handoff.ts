@@ -123,6 +123,15 @@ function plannedSection(state: ProjectState): string[] {
 }
 
 /** Commits made since `since` (all of them before any session), dated by git, not by when a scan noticed them. */
+/** Before anything is committed after setup: the recent history the first scan read from git, so a first briefing is not empty. */
+function earlierCommitLines(state: ProjectState, now: Date): string[] {
+  if (state.commits.length > 0 || state.earlierCommits.length === 0) return []
+  return [
+    'Recent commits from before Continuum was set up (git history):',
+    ...state.earlierCommits.map((commit) => `- Committed [observed]: ${code(commit.hash.slice(0, 7))} ${quote(commit.message)} (${agoFromIso(commit.committedAt, now)})`),
+  ]
+}
+
 function commitLines(state: ProjectState, now: Date, since: string | null = null): string[] {
   return state.commits
     .filter((commit) => since === null || commit.committedAt >= since)
@@ -186,7 +195,7 @@ function nextStepSection(state: ProjectState, now: Date): string[] {
 
 function leftOffSection(state: ProjectState, now: Date): string[] {
   const [latest] = state.sessions
-  if (!latest) return ['## Where we left off', 'No agent sessions recorded yet.', ...commitLines(state, now)]
+  if (!latest) return ['## Where we left off', 'No agent sessions recorded yet.', ...commitLines(state, now), ...earlierCommitLines(state, now)]
   const lines = ['## Where we left off', `Latest: ${describeSession(latest, now)}.`]
   if (latest.prompt) lines.push(`Last request [said by you]: ${quote(latest.prompt)}`)
   if (latest.note) lines.push(`Last note [agent-reported]: ${quote(latest.note)}`)

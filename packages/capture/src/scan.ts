@@ -1,7 +1,7 @@
 import type { ChangeType, ContentHash, ContinuumEvent, FileChangedEvent } from '@continuum/core'
 import type { ContextStore } from '@continuum/store'
 import { readActiveSession, type ActiveSession } from './activeSession'
-import { commitsSince, recordedHead, type CommitInfo } from './commits'
+import { commitsSince, recentHistory, recordedHead, type CommitInfo } from './commits'
 import { readWorkingTree, type WorkingTree } from './git'
 import { repositoryRedactor } from './config'
 import type { Redactor } from './redact'
@@ -85,10 +85,10 @@ function toEvent(change: FileChange, occurredAt: string, revision: string | null
   }
 }
 
-function commitEvent(commit: CommitInfo, occurredAt: string, isBaseline: boolean, redactor: Redactor): ContinuumEvent {
+function commitEvent(commit: CommitInfo, occurredAt: string, isBaseline: boolean, redactor: Redactor, isHistory = false): ContinuumEvent {
   return {
     type: 'commit.recorded',
-    payload: { hash: commit.hash, message: redactor.redact(commit.message), files: commit.files, committedAt: commit.committedAt, ...(isBaseline ? { baseline: true } : {}) },
+    payload: { hash: commit.hash, message: redactor.redact(commit.message), files: commit.files, committedAt: commit.committedAt, ...(isBaseline ? { baseline: true } : {}), ...(isHistory ? { history: true } : {}) },
     evidence: 'observed',
     source: SCAN_SOURCE,
     occurredAt,
@@ -111,7 +111,11 @@ export async function scanRepository(store: ContextStore, root: string, options:
   const previousHead = recordedHead(store)
   // tree.revision is abbreviated; the recorded head is the full hash.
   const headMoved = tree.revision !== null && !previousHead?.startsWith(tree.revision)
-  const found = headMoved && tree.revision ? await commitsSince(root, tree.revision, previousHead) : []
+  // The first scan reads recent history, so a new user's first briefing names recent work. Those commits
+  // came before Continuum, so they are a baseline: never in the activity feed, "since you left" or the
+  // commit list; the briefing shows them on their own line until something is committed after setup.
+  const history = previousHead === null && tree.revision ? await recentHistory(root, tree.revision, new Date(occurredAt)) : []
+  const found = history.length > 0 ? history : headMoved && tree.revision ? await commitsSince(root, tree.revision, previousHead) : []
   // HEAD moved back (reset, checkout of an older commit): no new commits, but record where HEAD is now,
   // or every later scan would look for new commits again.
   const commits = headMoved && found.length === 0 && tree.revision ? await commitsSince(root, tree.revision, null) : found
@@ -122,7 +126,11 @@ export async function scanRepository(store: ContextStore, root: string, options:
   store.transact(() => {
     changes = diffSnapshots(recordedFiles(store), tree.files)
     // Only the process that still sees the old HEAD records the new commits.
-    const commitEvents = recordedHead(store) === previousHead ? [...commits].reverse().map((commit) => commitEvent(commit, occurredAt, previousHead === null || found.length === 0, redactor)) : []
+    // Oldest first, so HEAD is recorded last and the repository's recorded head ends on it.
+    const commitEvents =
+      recordedHead(store) === previousHead
+        ? [...commits].reverse().map((commit) => (history.length > 0 ? commitEvent(commit, commit.committedAt, true, redactor, true) : commitEvent(commit, occurredAt, previousHead === null || found.length === 0, redactor)))
+        : []
     const sharedEvents = importSharedEvents(store, shared.records, (text) => redactor.redact(text), occurredAt)
     imported = sharedEvents.length
     return [...commitEvents, ...changes.map((change) => toEvent(change, occurredAt, tree.revision, session)), ...sharedEvents]

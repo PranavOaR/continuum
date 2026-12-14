@@ -96,6 +96,8 @@ export interface ProjectState {
   currentTaskId: string | null
   /** Commits recorded since Continuum started watching, newest first. */
   commits: CommitSummary[]
+  /** Recent commits from before Continuum was set up, read from git history on the first scan, newest first. */
+  earlierCommits: CommitSummary[]
   /** What the repository is built with and the commands that pass on it now. */
   profile: ProjectProfile
 }
@@ -113,11 +115,12 @@ export interface CommitSummary {
 const COMMIT_LOOKBACK_EVENTS = 500
 const MAX_COMMITS = 5
 
-function recentCommits(store: ContextStore): CommitSummary[] {
+/** Recent commits, newest first: those made since Continuum started, or (with `history`) those read from git history before it. */
+function recentCommits(store: ContextStore, history = false): CommitSummary[] {
   return store
     .recentEvents(COMMIT_LOOKBACK_EVENTS)
     .flatMap(({ event }) =>
-      event.type === 'commit.recorded' && !event.payload.baseline
+      event.type === 'commit.recorded' && (history ? event.payload.history === true : !event.payload.baseline)
         ? [{ hash: event.payload.hash, message: event.payload.message, files: event.payload.files.length, recordedAt: event.occurredAt, committedAt: event.payload.committedAt ?? event.occurredAt }]
         : [],
     )
@@ -269,6 +272,7 @@ export function projectState(store: ContextStore, tree: WorkingTree, now: Date, 
     tasks: taskSummaries(store),
     currentTaskId: currentTaskId(store, now) ?? null,
     commits: recentCommits(store),
+    earlierCommits: recentCommits(store, true),
     profile: profileOf(tree.files.keys(), checks),
   }
 }
