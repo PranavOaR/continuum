@@ -1,4 +1,6 @@
 import { DOCS_PAGES, docsPath } from './docsPages'
+import pricing from './pages/pricing.md?raw'
+import security from './pages/security.md?raw'
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from './siteIdentity'
 
 export { SITE_URL }
@@ -34,6 +36,9 @@ export function describeMarkdown(markdown: string): string {
 export const PAGE_META: readonly PageMeta[] = [
   { path: '/', title: HOME_TITLE, description: HOME_DESCRIPTION },
   ...DOCS_PAGES.map((page) => ({ path: docsPath(page.slug), title: `${page.title} · Continuum docs`, description: describeMarkdown(page.markdown) })),
+  { path: '/pricing', title: 'Pricing · Continuum', description: describeMarkdown(pricing) },
+  { path: '/security', title: 'Security · Continuum', description: describeMarkdown(security) },
+  { path: '/changelog', title: 'Changelog · Continuum', description: 'Every Continuum release, newest first: what changed for the CLI, the MCP server, the dashboard and the website.' },
   { path: '/privacy', title: 'Privacy · Continuum', description: 'How Continuum handles your data: your code and records stay on your machine, and this website sets no cookies and runs no analytics.' },
 ]
 

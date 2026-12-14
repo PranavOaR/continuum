@@ -3,9 +3,9 @@ import { DOCS_PAGES, docsPath } from '../site/docsPages'
 import { PAGE_META, canonicalUrl, describeMarkdown } from '../site/pageMeta'
 
 describe('page meta for the pre-rendered website', () => {
-  it('covers home, every docs page and privacy, each once', () => {
+  it('covers home, every docs page, pricing, security, changelog and privacy, each once', () => {
     const paths = PAGE_META.map((meta) => meta.path)
-    expect(paths).toEqual(['/', ...DOCS_PAGES.map((page) => docsPath(page.slug)), '/privacy'])
+    expect(paths).toEqual(['/', ...DOCS_PAGES.map((page) => docsPath(page.slug)), '/pricing', '/security', '/changelog', '/privacy'])
     expect(new Set(paths).size).toBe(paths.length)
   })
 

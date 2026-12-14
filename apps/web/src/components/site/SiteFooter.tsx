@@ -13,10 +13,11 @@ const COLUMNS: readonly { title: string; links: readonly FooterLink[] }[] = [
       { label: 'How it works', section: 'how-it-works' },
       { label: 'Features', section: 'features' },
       { label: 'Get started', section: 'get-started' },
+      { label: 'Pricing', to: '/pricing' },
     ],
   },
-  { title: 'Learn', links: [{ label: 'Docs', to: '/docs' }, { label: 'FAQ', section: 'faq' }] },
-  { title: 'Legal', links: [{ label: 'Privacy', to: '/privacy' }] },
+  { title: 'Learn', links: [{ label: 'Docs', to: '/docs' }, { label: 'Changelog', to: '/changelog' }, { label: 'FAQ', section: 'faq' }] },
+  { title: 'Trust', links: [{ label: 'Security', to: '/security' }, { label: 'Privacy', to: '/privacy' }] },
 ]
 
 /** Read once: the page is never open across a new year long enough to matter. */

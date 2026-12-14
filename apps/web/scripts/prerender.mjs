@@ -2,7 +2,7 @@
 // Pre-renders the public website after `vite build`, so search engines, link previews and AI assistants
 // read each page's content and its own title, description and canonical address without running JavaScript.
 //   node apps/web/scripts/prerender.mjs <the website's build directory>
-// Writes index.html (home), docs.html, docs/<page>.html and privacy.html, each served without its
+// Writes index.html (home), docs.html, docs/<page>.html, pricing.html, security.html, changelog.html and privacy.html, each served without its
 // extension (vercel.json sets cleanUrls), and shell.html: the empty page every other address is
 // rewritten to, which renders in the browser (the 404 page, for one).
 import { execFileSync } from 'node:child_process'
