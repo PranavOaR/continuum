@@ -2,12 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "VITE_CONTINUUM_SITE=website npm run build",
+  "buildCommand": "npm run build:site",
   "outputDirectory": "apps/web/dist",
+  "cleanUrls": true,
   "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/shell"
     }
   ],
   "headers": [
