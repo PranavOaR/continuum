@@ -50,10 +50,47 @@ describe('Continuum MCP server', () => {
   it('lists its tools with read-only hints on the read tools', async () => {
     const client = await connect((await initializedRepo()).root)
     const { tools } = await client.listTools()
-    expect(tools.map((tool) => tool.name).sort()).toEqual(['get_context', 'get_handoff', 'get_project_state', 'record_decision', 'search_memory', 'start_task', 'update_task'])
+    expect(tools.map((tool) => tool.name).sort()).toEqual(['get_context', 'get_handoff', 'get_project_state', 'get_replay', 'record_decision', 'search_memory', 'start_task', 'update_task', 'why'])
     expect(tools.find((tool) => tool.name === 'search_memory')?.annotations?.readOnlyHint).toBe(true)
     expect(tools.find((tool) => tool.name === 'get_handoff')?.annotations?.readOnlyHint).toBe(true)
+    expect(tools.find((tool) => tool.name === 'why')?.annotations?.readOnlyHint).toBe(true)
+    expect(tools.find((tool) => tool.name === 'get_replay')?.annotations?.readOnlyHint).toBe(true)
     expect(tools.find((tool) => tool.name === 'record_decision')?.annotations?.readOnlyHint).toBe(false)
+  })
+
+  it('why explains a file from the decisions anchored to it', async () => {
+    const repo = await initializedRepo()
+    const client = await connect(repo.root)
+    await client.callTool({ name: 'start_task', arguments: { title: 'Billing webhooks' } })
+    await client.callTool({ name: 'record_decision', arguments: { title: 'Retries are safe', body: 'Handlers check the idempotency key.', files: ['src/db.ts'] } })
+    const why = text(await client.callTool({ name: 'why', arguments: { target: 'src/db.ts' } }))
+    expect(why).toContain('Retries are safe')
+    expect(why).toContain('What is recorded about src/db.ts: 1 decision')
+  })
+
+  it('why refuses a path outside the repository', async () => {
+    const client = await connect((await initializedRepo()).root)
+    const result = await client.callTool({ name: 'why', arguments: { target: '../elsewhere.ts' } })
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain('not a path inside this repository')
+  })
+
+  it("get_replay tells the current task's history, oldest first, with evidence labels", async () => {
+    const repo = await initializedRepo()
+    const client = await connect(repo.root)
+    await client.callTool({ name: 'start_task', arguments: { title: 'Billing webhooks' } })
+    await client.callTool({ name: 'record_decision', arguments: { title: 'Retries are safe', body: 'Handlers check the idempotency key.', files: ['src/db.ts'] } })
+    const replay = text(await client.callTool({ name: 'get_replay', arguments: {} }))
+    expect(replay).toContain('Replay of task "Billing webhooks"')
+    expect(replay.indexOf('Task started: Billing webhooks')).toBeLessThan(replay.indexOf('Retries are safe'))
+    expect(replay).toContain('[agent-reported]')
+  })
+
+  it('get_replay refuses an unknown task', async () => {
+    const client = await connect((await initializedRepo()).root)
+    const result = await client.callTool({ name: 'get_replay', arguments: { task_id: 'nope' } })
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain('No task "nope"')
   })
 
   it('search_memory finds a decision recorded on an earlier task by a word in its body', async () => {

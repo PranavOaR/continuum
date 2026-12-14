@@ -17,7 +17,7 @@ See also: [`ROADMAP.md`](./ROADMAP.md), [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 | Spaces (container tags), scoped keys | Spaces = a team's set of repositories; keys scoped to spaces | Repository is a natural space; nothing to tag by hand |
 | Profiles: static + dynamic | Personal profile (shipped) + a dynamic project profile per repository | Built from records with evidence, not just text |
 | Nova: chat with your memories | Ask: chat over a space's memory, citing each record with its label | Answers say which claims are verified and which are agent-reported |
-| Hosted MCP (OAuth or API key), one-line installs | Hosted MCP at `app.continuumgroup.dev/mcp`, OAuth 2.1 or API key; `setup <agent> --cloud` | Same seven tools as local, so agents need nothing new |
+| Hosted MCP (OAuth or API key), one-line installs | Hosted MCP at `app.continuumgroup.dev/mcp`, OAuth 2.1 or API key; `setup <agent> --cloud` | Same nine tools as local, so agents need nothing new |
 
 Not copied: Supermemory's name, look, or copy. The console keeps Continuum's identity (warm paper, iris, Geist, the thread).
 
@@ -115,7 +115,7 @@ Each item is one PR against `main`, tests first. Sizes: S ≤ 1 day, M 2–3 day
 | # | PR | Done when | Size |
 |---|---|---|---|
 | C4.1 | **Ask.** Chat over a space: AI SDK `streamText` through AI Gateway (default `claude-sonnet-5-5`), tools `search_memory`, `get_context`, `why`, `replay`; citations with evidence labels; save an answer as a note (labelled agent-reported). Per-space on/off, per-day cap. | Answers cite records; with Ask off, no request reaches the gateway. | L |
-| C4.2 | **Hosted MCP.** Streamable HTTP at `/mcp`, OAuth 2.1 (MCP auth spec) or API key; same seven tools; writes land as cloud events and reach local stores on pull. | Claude Code and Codex connect with `setup <agent> --cloud`; cross-agent test runs against a preview. | L |
+| C4.2 | **Hosted MCP.** Streamable HTTP at `/mcp`, OAuth 2.1 (MCP auth spec) or API key; same nine tools; writes land as cloud events and reach local stores on pull. | Claude Code and Codex connect with `setup <agent> --cloud`; cross-agent test runs against a preview. | L |
 | C4.3 | **API keys and usage.** Create, scope, revoke keys; usage charts (events, asks, tokens). | Revoked key fails within 1 minute. | M |
 | C4.4 | **One-line installs.** Console shows the exact command per agent and OS, copyable. | Snapshot tests for every agent × OS. | S |
 

@@ -1,4 +1,4 @@
-import { getAgent, type AgentType, type ContentHash, type ContinuumEvent, type ReplayStep, type TaskReplay } from '@continuum/core'
+import { evidenceTag, getAgent, type AgentType, type ContentHash, type ContinuumEvent, type ReplayStep, type TaskReplay } from '@continuum/core'
 
 /**
  * A task's history, told from the event log alone: the sessions that worked
@@ -128,4 +128,28 @@ export function taskReplay(events: readonly ContinuumEvent[], taskId: string): T
       decisions: steps.filter((step) => step.kind === 'decision').length,
     },
   }
+}
+
+/** At most this many steps in the text form; the oldest are cut first and the cut is said. */
+export const MAX_REPLAY_STEPS = 80
+
+/** A replay as text for an agent: a summary, then each step with its time, evidence label and who did it. */
+export function renderReplay(replay: TaskReplay, maxSteps = MAX_REPLAY_STEPS): string {
+  const { summary } = replay
+  const counts = [`${summary.edits} file changes`, `${summary.checks} check runs`, `${summary.decisions} decisions`, `${summary.stale} checks went out of date`]
+  const lines = [
+    `Replay of task "${replay.title}" (${replay.status.replace('-', ' ')}), oldest first.`,
+    `Agents: ${summary.agents.length > 0 ? summary.agents.join(', ') : 'none recorded'}. ${counts.join(', ')}.`,
+  ]
+  if (replay.isPartial) lines.push('Older history was folded away by `continuum compact`, so this starts partway through.')
+  const shown = replay.steps.slice(-maxSteps)
+  if (shown.length < replay.steps.length) lines.push(`The ${replay.steps.length - shown.length} oldest steps are left out.`)
+  lines.push('')
+  for (const step of shown) {
+    const when = `${step.at.slice(0, 16).replace('T', ' ')} UTC`
+    const who = step.agent ? ` (${agentName(step.agent)})` : ''
+    lines.push(`- ${when} ${evidenceTag(step.evidence)} ${step.title}${who}${step.detail ? `: ${step.detail}` : ''}`)
+  }
+  if (shown.length === 0) lines.push('- Nothing recorded for this task yet.')
+  return lines.join('\n')
 }
