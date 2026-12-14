@@ -25,6 +25,9 @@ function sitePages(): { path: string; source: URL }[] {
   return [
     { path: '/', source: new URL('./src/pages/LandingPage.tsx', import.meta.url) },
     ...DOCS_INDEX.map((page) => ({ path: docsPath(page.slug), source: new URL(page.file, docsDir) })),
+    { path: '/pricing', source: new URL('./src/site/pages/pricing.md', import.meta.url) },
+    { path: '/security', source: new URL('./src/site/pages/security.md', import.meta.url) },
+    { path: '/changelog', source: new URL('../../CHANGELOG.md', import.meta.url) },
     { path: '/privacy', source: new URL('./src/pages/PrivacyPage.tsx', import.meta.url) },
   ]
 }

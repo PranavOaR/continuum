@@ -4,10 +4,10 @@ import { llmsFullTxt, llmsTxt, sitemap } from '../../siteFiles'
 import { DOCS_INDEX, docsPath } from '../site/docsIndex'
 
 describe('files generated for search engines and AI assistants', () => {
-  it('the sitemap lists home, every docs page and privacy, each with a last-changed day', () => {
+  it('the sitemap lists home, every docs page, pricing, security, changelog and privacy, each with a last-changed day', () => {
     const xml = sitemap()
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
-    expect(locs).toEqual(['/', ...DOCS_INDEX.map((page) => docsPath(page.slug)), '/privacy'].map((path) => `https://continuumgroup.dev${path}`))
+    expect(locs).toEqual(['/', ...DOCS_INDEX.map((page) => docsPath(page.slug)), '/pricing', '/security', '/changelog', '/privacy'].map((path) => `https://continuumgroup.dev${path}`))
     expect([...xml.matchAll(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)]).toHaveLength(locs.length)
   })
 
