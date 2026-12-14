@@ -6,7 +6,7 @@ import type { HtmlTagDescriptor, Plugin } from 'vite'
 export const SITE_URL = 'https://continuumgroup.dev'
 
 const TITLE = 'Continuum — Your work continues. Your agents change.'
-const DESCRIPTION = 'Local project memory for AI coding agents. Every Claude Code, Codex, Cursor or Copilot session starts knowing where the last one left off. Nothing leaves your machine.'
+const DESCRIPTION = 'Local project memory for AI coding agents. Every Claude Code, Codex, Cursor, Copilot or Antigravity session starts knowing where the last one left off. Nothing leaves your machine.'
 
 /**
  * The share image's address, with a fingerprint of its content: WhatsApp, Slack and others cache
@@ -42,7 +42,7 @@ export function siteHead(): Plugin {
       meta('property', 'og:image:type', 'image/png'),
       meta('property', 'og:image:width', '1200'),
       meta('property', 'og:image:height', '630'),
-      meta('property', 'og:image:alt', 'Continuum: your work continues, your agents change. Works with Claude Code, Codex and Cursor.'),
+      meta('property', 'og:image:alt', 'Continuum: your work continues, your agents change. Works with Claude Code, Codex, Cursor, Copilot in VS Code and Antigravity CLI.'),
       meta('name', 'twitter:card', 'summary_large_image'),
       meta('name', 'twitter:title', TITLE),
       meta('name', 'twitter:description', DESCRIPTION),

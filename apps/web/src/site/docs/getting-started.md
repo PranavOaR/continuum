@@ -1,6 +1,6 @@
 # Getting started
 
-About ten minutes. You need **Node.js 22.13 or newer**, **git**, and Claude Code, Codex, Cursor or GitHub Copilot in VS Code. It runs on Windows, macOS and Linux.
+A few minutes. You need **Node.js 22.13 or newer**, **git**, and Claude Code, Codex, Cursor, GitHub Copilot in VS Code or Antigravity CLI. It runs on Windows, macOS and Linux.
 
 ## 1. Connect a repository
 
