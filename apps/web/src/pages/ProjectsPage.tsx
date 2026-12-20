@@ -83,7 +83,7 @@ export function ProjectsPage() {
 
       {isLoading && <LoadingBlock rows={3} label="Loading projects" />}
       {error && <ErrorState title="Could not load projects" description={error.message} />}
-      {data && data.length === 0 && <EmptyState icon={<FolderGit2 />} title="No projects yet" description="Connect an agent in a repository (claude-code, codex, cursor, vscode or antigravity) and it appears here." command="npx getcontinuum setup <agent>" />}
+      {data && data.length === 0 && <EmptyState icon={<FolderGit2 />} title="No projects yet" description="Run setup in a repository: it connects every agent installed on this machine, or name one (claude-code, codex, cursor, vscode, antigravity). The repository then appears here." command="npx getcontinuum setup" />}
       {data && data.length > 0 && visible.length === 0 && (
         <EmptyState
           title="No projects match"

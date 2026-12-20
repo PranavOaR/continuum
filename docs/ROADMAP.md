@@ -1,6 +1,6 @@
 # Continuum roadmap
 
-Status, 11 November 2026, with the 0.8.0 release. Continuum is published on npm as `getcontinuum` and as a Claude Code plugin. It connects Claude Code, Codex, Cursor and GitHub Copilot in VS Code. The October 2026 plan has shipped, and so has most of the November plan: a new user's first hour, memory you can ask, evidence at the finish, a profile that follows you, and trust and control, released in 0.5.0. [Next](#next) lists what is left.
+Status, 20 December 2026, with the 0.9.0 release. Continuum is published on npm as `getcontinuum` and as a Claude Code plugin. It connects Claude Code, Codex, Cursor and GitHub Copilot in VS Code. The October 2026 plan has shipped, and so has most of the November plan: a new user's first hour, memory you can ask, evidence at the finish, a profile that follows you, and trust and control, released in 0.5.0. [Next](#next) lists what is left.
 
 ## Guiding principles
 
@@ -39,7 +39,9 @@ Status, 11 November 2026, with the 0.8.0 release. Continuum is published on npm 
 | **A public handoff benchmark** (0.8.0) | `npm run bench:handoff` asks Claude a fresh agent's questions with Continuum's briefing and with only the files and git history. First run, `claude-opus-5-5`: 23/23 with Continuum, 4/23 without memory. Published on the docs' benchmark page with its caveats. |
 | **Task replay** (0.8.0) | A Replay page for every task: sessions, edits (its own, other agents', by hand), checks with results, decisions, and where a passing check went out of date, each labelled, oldest first, read from the event log. |
 | **The stale-test film** (0.8.0) | "Friday's green tick" (0:54), on the website and the README: a passing check goes out of date when a file changes by hand, Codex's briefing says so before it trusts it, the re-run fails, and the task replay shows where it went stale. Every line on screen is from a real run. |
-| **Shared decisions through git** (unreleased) | `continuum share` writes chosen decisions, known issues and previous attempts to `.continuum-decisions.json`, committed and reviewed like code. Each clone takes it in at its next scan; briefings mark the records shared and flag them when their anchored code changes. Imported records read as agent-reported, are redacted both ways, and a broken file never stops a scan. |
+| **Shared decisions through git** (0.9.0) | `continuum share` writes chosen decisions, known issues and previous attempts to `.continuum-decisions.json`, committed and reviewed like code. Each clone takes it in at its next scan; briefings mark the records shared and flag them when their anchored code changes. Imported records read as agent-reported, are redacted both ways, and a broken file never stops a scan. |
+| **A first hour that works** (0.9.0) | `setup` with no agent named connects every agent installed on the machine. The first scan reads up to 90 days of git history, so the first briefing isn't empty. `--json` on `status`, `search`, `why`, `handoff` and `doctor`. `why` and `get_replay` as MCP tools. Date phrases ("last week", "since monday") in search. Empty dashboard pages name the command that fills them. |
+| **The website, rebuilt** (0.9.0) | Every public page pre-rendered with its own title and canonical address; proof above the fold and a setup prompt to paste into an agent; Pricing, Security and Changelog pages; a generated sitemap, `/llms.txt` and each docs page as Markdown. |
 | **Launch** | [continuumgroup.dev](https://continuumgroup.dev): a landing page, docs, privacy page, and a demo film, "The thread", made with HyperFrames from real sessions. Releases 0.1.0 to 0.1.2 on npm (MIT); 0.2.0 (VS Code, the faster plugin) and later are proprietary and free to use; 0.2.1 (redaction everywhere, hook health); 0.3.0 (the first hour, clearer verification, the first release run entirely by the workflow). The plugin repository accepts private vulnerability reports. |
 
 ## Next
@@ -48,14 +50,13 @@ Status, 11 November 2026, with the 0.8.0 release. Continuum is published on npm 
 
 Order of work, from the gap audit of 13 December 2026:
 
-1. **Website and docs.** Pre-rendered pages with their own titles, copy that matches the product, proof above the fold, and Pricing, Changelog, Security and Compare pages.
-2. **A new user's first hour.** `setup` with no agent name, a history backfill so the first briefing isn't empty, `--json` on read commands, and `get_replay` and `why` as MCP tools.
-3. **Continuum Cloud phases 0 and 1** ([`CLOUD_PLAN.md`](./CLOUD_PLAN.md)).
-4. **The items below**, in the order users report.
+1. ~~Website and docs~~ and ~~a new user's first hour~~: shipped in 0.9.0. Compare pages are left, waiting on a decision.
+2. **Continuum Cloud phases 0 and 1** ([`CLOUD_PLAN.md`](./CLOUD_PLAN.md)). C0.1 and C0.2 are merged; C0.3 waits on the Vercel project, Neon and the GitHub App.
+3. **The items below**, in the order users report.
 
 The plan from the November strategy review against Supermemory: keep the ground nobody else holds, evidence about code, and add what makes hosted memory feel good, without a cloud. Each item is one pull request, tests first; sizes are rough (S up to a day, M two to three days, L about a week). User reports reorder everything.
 
-### Teams without a cloud (0.9.0)
+### Teams without a cloud
 
 | # | Item | Done when | Size |
 |---|---|---|---|

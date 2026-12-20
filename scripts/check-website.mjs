@@ -31,7 +31,7 @@ const PAGES = [
   ['/privacy', 'Privacy', 'No cookies, no analytics'],
   ['/pricing', 'Pricing', 'Continuum is free'],
   ['/security', 'Security', 'What is masked before anything is stored'],
-  ['/changelog', 'Changelog', 'Not yet released'],
+  ['/changelog', 'Changelog', 'Every release of Continuum, newest first'],
   [NOT_FOUND, 'This page went missing.', 'Read the docs'],
 ]
 const PREVIEW_PORT = 4787

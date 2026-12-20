@@ -1,9 +1,18 @@
 # Changelog
 
-## [Unreleased]
+## [0.9.0] - 2026-12-20
 
 ### Added
 - **Share decisions with your team through git.** `continuum share <id>` writes a decision, known issue or previous attempt to `.continuum-decisions.json` at the repository root, which you commit and review in pull requests like code. When a teammate pulls, their clone takes it in at its next scan, and their agents' briefings carry it marked *shared in the repository*, flagged as usual if the code it is anchored to has changed since. `continuum share` lists what you can share and what is already shared; `--all` shares every record you have not resolved; `--remove <id>` takes one back out. It is opt-in, record by record: sessions, prompts, edits, checks and tasks never leave your clone. A shared record reads as *agent-reported* in other clones (never *verified* or *set by you*), is masked by redaction on the way out and on the way in, and a file that is broken or edited by hand never stops a scan: records that fail validation are skipped, and `continuum scan` says so.
+- **`setup` with no agent named connects every agent on this machine.** `npx getcontinuum setup` looks for Claude Code, Codex, Cursor, VS Code and Antigravity CLI, by their commands on your PATH or their settings folders, says which it found, and connects each one to the repository in one step. Naming an agent still connects only that one.
+- **A first briefing that isn't empty.** The first scan of a repository reads the last 90 days of its branch's history (at most 100 commits), so the first briefing lists the recent commits from before Continuum was set up instead of saying nothing has been recorded. That history stays out of the activity feed and "since you left", which keep showing only work done since setup.
+- **`--json` on `status`, `search`, `why`, `handoff` and `doctor`,** for scripts and CI. Each prints one JSON document with a `"version": 1` field, which goes up only when a field is removed or changes meaning. Strings are masked field by field, so redaction never breaks the JSON, and `doctor --json` exits 1 when a check fails, as the text output does.
+- **Two more MCP tools: `why` and `get_replay`.** Agents can now ask what the CLI and dashboard already knew: `why` gives the decisions, tasks, checks and sessions behind a file or one of its top-level symbols, and `get_replay` gives a task's whole history across agents and people, oldest first, each step with its evidence label. Both are read-only and masked by the repository's redaction rules.
+- **Dates in searches.** `continuum search` and `search_memory` understand "today", "yesterday", "this week", "last week", "this month", "last month", "last N days", "since monday" and "since 2026-12-01", read in your local time: "retries last week" keeps only last week's records, and a query that is only a date phrase lists everything recorded then, newest first.
+
+### Changed
+- **Empty dashboard pages say what fills them.** Projects names the setup command, Overview points to `doctor` when no work has arrived, and Activity and Memory tell an empty repository apart from a search or filter that matches nothing.
+- **A new look for the website and dashboard,** with a periwinkle accent, and new Pricing, Security and Changelog pages on [continuumgroup.dev](https://continuumgroup.dev). The docs are also served as Markdown and through `/llms.txt`, so an AI assistant can read them when you ask it to set Continuum up.
 
 ## [0.8.0] - 2026-11-11
 
