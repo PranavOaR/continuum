@@ -48,7 +48,7 @@ export function llmsTxt(): string {
     '',
     `> ${HOME_DESCRIPTION}`,
     '',
-    'Install with `npx getcontinuum setup <agent>` in a git repository (agents: claude-code, codex, cursor, vscode, antigravity). Requires Node.js 22.13 or newer.',
+    'Install with `npx getcontinuum setup` in a git repository: it connects every supported agent installed on the machine, or name one (claude-code, codex, cursor, vscode, antigravity). Requires Node.js 22.13 or newer.',
     '',
     '## Docs',
     '',
